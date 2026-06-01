@@ -1,0 +1,13 @@
+{
+  "experiments": {
+    "pointmnist_classification": {
+      "results": {
+        "npa": {
+          "test_accuracy": 0.1953125,
+          "parameter_count_k": 21.434,
+          "n_points": 128.0
+        }
+      }
+    }
+  }
+}
