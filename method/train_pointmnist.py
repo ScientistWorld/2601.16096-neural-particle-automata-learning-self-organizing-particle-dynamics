@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Train and evaluate the NPA PointMNIST classifier."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import random
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.utils.data import DataLoader, TensorDataset
+
+from npa import NPAClassifier, count_parameters
+
+
+def load_npz(path: str | Path) -> TensorDataset:
+    data = np.load(path)
+    x = torch.from_numpy(data["points"]).float()
+    y = torch.from_numpy(data["labels"]).long()
+    return TensorDataset(x, y)
+
+
+def evaluate(model: NPAClassifier, loader: DataLoader, steps: int, device: torch.device) -> tuple[float, float]:
+    model.eval()
+    total = 0
+    correct = 0
+    mse_sum = 0.0
+    with torch.no_grad():
+        for points, labels in loader:
+            points = points.to(device)
+            labels = labels.to(device)
+            logits = model(points, steps=steps, update_prob=1.0)
+            pred = logits.argmax(dim=-1)
+            correct += int((pred == labels).sum().item())
+            total += int(labels.numel())
+            target = torch.nn.functional.one_hot(labels, num_classes=10).float()
+            mse_sum += float(torch.nn.functional.mse_loss(logits, target, reduction="sum").item())
+    return correct / max(total, 1), mse_sum / max(total, 1)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data-dir", default="data/pointmnist")
+    parser.add_argument("--out-dir", default="checkpoints/pointmnist_npa")
+    parser.add_argument("--n-points", type=int, default=512)
+    parser.add_argument("--train-size", type=int, default=None)
+    parser.add_argument("--test-size", type=int, default=None)
+    parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument("--steps-min", type=int, default=12)
+    parser.add_argument("--steps-max", type=int, default=24)
+    parser.add_argument("--eval-steps", type=int, default=24)
+    parser.add_argument("--channels", type=int, default=16)
+    parser.add_argument("--hidden", type=int, default=256)
+    parser.add_argument("--eps", type=float, default=0.1)
+    parser.add_argument("--lr", type=float, default=1e-3)
+    parser.add_argument("--weight-decay", type=float, default=0.1)
+    parser.add_argument("--seed", type=int, default=0)
+    args = parser.parse_args()
+
+    random.seed(args.seed)
+    np.random.seed(args.seed)
+    torch.manual_seed(args.seed)
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    train_ds = load_npz(Path(args.data_dir) / f"pointmnist_train_{args.n_points}.npz")
+    test_ds = load_npz(Path(args.data_dir) / f"pointmnist_test_{args.n_points}.npz")
+    if args.train_size:
+        train_ds = torch.utils.data.Subset(train_ds, list(range(min(args.train_size, len(train_ds)))))
+    if args.test_size:
+        test_ds = torch.utils.data.Subset(test_ds, list(range(min(args.test_size, len(test_ds)))))
+
+    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True, num_workers=2, pin_memory=True)
+    test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False, num_workers=2, pin_memory=True)
+
+    model = NPAClassifier(channels=args.channels, hidden=args.hidden, eps=args.eps).to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    history = []
+    for epoch in range(1, args.epochs + 1):
+        model.train()
+        for points, labels in train_loader:
+            points = points.to(device)
+            labels = labels.to(device)
+            steps = random.randint(args.steps_min, args.steps_max)
+            logits = model(points, steps=steps, update_prob=0.5)
+            target = torch.nn.functional.one_hot(labels, num_classes=10).float()
+            loss = torch.nn.functional.mse_loss(logits, target)
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            opt.step()
+        acc, mse = evaluate(model, test_loader, steps=args.eval_steps, device=device)
+        row = {"epoch": epoch, "test_accuracy": acc, "test_l2_mse": mse}
+        history.append(row)
+        print(json.dumps(row), flush=True)
+        torch.save({"model": model.state_dict(), "args": vars(args)}, out_dir / "model.pt")
+
+    metrics = {
+        "test_accuracy": history[-1]["test_accuracy"],
+        "test_l2_mse": history[-1]["test_l2_mse"],
+        "parameter_count": count_parameters(model),
+        "n_points": args.n_points,
+        "eval_steps": args.eval_steps,
+        "train_examples": len(train_ds),
+        "test_examples": len(test_ds),
+    }
+    with (out_dir / "metrics.json").open("w") as f:
+        json.dump(metrics, f, indent=2)
+
+
+if __name__ == "__main__":
+    main()

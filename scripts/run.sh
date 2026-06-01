@@ -13,8 +13,15 @@ set -e
 
 cd /home/user
 
-# Example: train a model
-python method/train.py --epochs 10 --lr 0.001
+python - <<'PY'
+import torch
+from method.npa import NPAClassifier
+m = NPAClassifier(channels=8, hidden=32, eps=0.2)
+x = torch.rand(2, 32, 2)
+y = m(x, steps=2)
+print("npa_smoke_logits", tuple(y.shape), "params", sum(p.numel() for p in m.parameters()))
+PY
 
-# Example: evaluate
-bash scripts/evaluate.sh checkpoints/best.pt
+python data/prepare_pointmnist.py --n-points 128 --max-train 512 --max-test 128 --seed 0
+
+N_POINTS=128 TRAIN_SIZE=512 TEST_SIZE=128 EPOCHS=1 BATCH_SIZE=4 bash scripts/method.sh

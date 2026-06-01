@@ -1,14 +1,16 @@
 # Overview
 
-- **Paper ID:** <!-- e.g. 1706.03762 -->
-- **Title:** <!-- e.g. Attention Is All You Need -->
-- **Domain:** <!-- e.g. Computer Vision / Object Detection -->
-- **TL;DR:** <!-- One sentence: what this paper does and why it matters -->
+- **Paper ID:** 2601.16096
+- **Title:** Neural Particle Automata: Learning Self-Organizing Particle Dynamics
+- **Domain:** Computer Vision / Self-Organizing Systems / Point Clouds
+- **TL;DR:** The paper generalizes neural cellular automata to particle systems and shows that a compact local particle rule can classify PointMNIST digits through iterative self-organization.
 
 ## Short Summary
 
-<!-- 3-5 sentences covering the problem, approach, and main findings -->
+Neural Particle Automata model cells as particles with continuous positions and learned internal states. The paper replaces grid-based neighborhood perception with differentiable particle operators so the same local update rule can work on dynamic or unstructured point sets. For the PointMNIST reproduction, the relevant experiment converts MNIST images into 512-point clouds and trains a static-particle system to reach a digit-class consensus through repeated updates. The paper reports 98.42% test accuracy on this benchmark.
 
 ## Key Results
 
-<!-- 2-3 bullet points: main findings or numbers in bullet points -->
+- PointMNIST classification reaches 98.42% test accuracy in the paper.
+- The PointMNIST configuration uses 512 particles and a compact rule with about 21k + 7k trainable parameters.
+- Qualitative analyses show class consensus forming over iterative particle-state evolution.

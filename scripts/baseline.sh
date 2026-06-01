@@ -17,4 +17,22 @@ set -e
 
 cd /home/user
 
-# TODO: run baseline
+N_POINTS="${N_POINTS:-512}"
+TRAIN_SIZE="${TRAIN_SIZE:-10000}"
+TEST_SIZE="${TEST_SIZE:-2000}"
+EPOCHS="${EPOCHS:-5}"
+
+python data/prepare_pointmnist.py \
+  --n-points "${N_POINTS}" \
+  --max-train "${TRAIN_SIZE}" \
+  --max-test "${TEST_SIZE}" \
+  --seed 0
+
+python baseline/pointnet_baseline.py \
+  --n-points "${N_POINTS}" \
+  --train-size "${TRAIN_SIZE}" \
+  --test-size "${TEST_SIZE}" \
+  --epochs "${EPOCHS}" \
+  --out-dir checkpoints/pointmnist_pointnet
+
+bash scripts/evaluate.sh

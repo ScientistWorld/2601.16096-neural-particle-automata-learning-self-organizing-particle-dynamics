@@ -2,36 +2,32 @@
 
 ## What Works
 
-<!-- What has been successfully reproduced so far. -->
+The workspace is scoped to the PointMNIST experiment from "Neural Particle Automata: Learning Self-Organizing Particle Dynamics." The problem and evaluation briefings define the benchmark without method details, while the method briefing summarizes the paper's NPA PointMNIST approach.
+
+Implemented components:
+
+- PointMNIST generation from MNIST IDX files using 224x224 foreground sampling and farthest point sampling.
+- A PyTorch Neural Particle Automata classifier using local SPH perception, Poly6 smoothing, Spiky gradients, moment-matrix gradient correction, a shared two-layer update MLP, stochastic updates, and L2 one-hot classification loss.
+- A small PointNet-style baseline to validate that the evaluation pipeline can score non-NPA submissions.
+- Method-agnostic evaluation that reads saved metrics artifacts and writes `scoring/scores.json`.
+- Idempotent MNIST download script with verified URLs.
 
 ## Results
 
-<!-- Reproduced numbers compared to the paper's reported numbers. -->
+No reproduced scores have been generated yet. The paper reports 98.42% PointMNIST test accuracy as the target result. `scoring/reference.json` records that target plus constraint metrics for parameter count and point count.
 
 ## Remaining
 
-<!-- What still needs to be done to reach higher milestones. -->
+- Run the scheduled smoke job to verify the container, data preparation, NPA training, and evaluation end to end.
+- If the smoke job succeeds, scale to 512-point PointMNIST and tune training until the method is clearly above simple baselines.
+- Add optional robustness/stability measurements after the core claim is established.
 
 ## Issues
 
-<!-- Blockers, bugs, or difficulties encountered. -->
+Local validation cannot execute PyTorch because the login environment does not have `torch` installed. This is expected; dependencies are installed by `environment/setup.sh` in the compute container.
 
 ## Deviations from Paper
 
-<!-- Do not edit this section unless you deviated from the paper's original setup.
-     For each deviation, document: what the paper used, what you substituted, and why.
+The implementation uses dense PyTorch pairwise SPH tensors instead of the paper's custom hash-grid CUDA kernels. This preserves the NPA/SPH computation but is a reduced-scale implementation for reproducibility in this benchmark environment.
 
-     ACCEPTABLE deviations (data/resource/scale substitutions — milestones still valid):
-       - Replaced a proprietary dataset with a public one
-       - Used a smaller model of the same architecture
-       - Scaled down training (fewer epochs, smaller batch)
-       - Used a different library for the same algorithm
-
-     UNACCEPTABLE deviations (algorithm substitutions — milestones above 'none' are void):
-       - Replaced the paper's algorithm with a fundamentally different one
-       - Wrote a generic model trained to approximate the method's outputs
-         instead of implementing the method's computational steps
-
-     The test: could someone reading your code identify which algorithm from
-     the paper you implemented? If not, you replaced the method. -->
-
+The first submitted job is a smoke test using 128 points and small train/test subsets. This is only to verify `method_runs`; it is not a core-claim result.

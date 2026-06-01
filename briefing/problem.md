@@ -1,17 +1,15 @@
 # Problem Definition
 
-What problem does this paper address? Write this so that someone with no knowledge of the paper can understand what needs to be solved and how success is measured.
-
-Do NOT describe the paper's method or solution here — only the problem itself. Think about if a future scientist agent try to solve this problem from scratch without knowing what approach the paper took. If you leak the solution, you compromise the benchmark.
-
 ## Research Question
 
-<!-- What problem or challenge does this paper tackle? What gap in existing work does it address? -->
+Can a compact classifier recognize handwritten digits from unordered 2D point clouds? The benchmark focuses on PointMNIST: each MNIST image is converted into a fixed-size point cloud sampled from foreground pixels, and the model must predict one of ten digit classes from the point set.
+
+The core challenge is not simply MNIST recognition on pixels. The input has no regular image grid, no prescribed point ordering, and no explicit global feature vector. A successful solution must infer digit identity from sparse geometric structure while remaining robust to the point sampling process.
 
 ## Why It Matters
 
-<!-- Why is this problem important? What would a good solution enable? Make it short -->
+Point-cloud digit classification is a controlled setting for testing whether digit identity can be inferred from irregular spatial samples. It is small enough to reproduce quickly, but still tests stability and sampling robustness in a way that a plain pixel classifier does not.
 
 ## Success Criteria
 
-<!-- What would a successful solution look like? What properties should it have? This is about the goal, not the paper's specific approach. Make it short -->
+A successful reproduction should achieve high test accuracy on the PointMNIST test split while using the fixed benchmark preprocessing and point count. It should also show that predictions are stable under the benchmark inference protocol, rather than depending on a single fragile evaluation condition. Evaluation should report both classification performance and constraint metrics such as model size and prediction stability.
