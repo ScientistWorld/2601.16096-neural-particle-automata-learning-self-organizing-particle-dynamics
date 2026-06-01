@@ -46,6 +46,7 @@ Check off items as you complete them. Order does not matter; keep this focused o
 - [x] `method_runs` - the paper's method executes end-to-end without errors
 - [x] `core_claim` - PointMNIST accuracy supports the central claim
 - [x] `core_claim_plus` - additional stability or robustness settings
+- [x] Paper-scale PointMNIST setting attempted with 512 particles
 - [ ] `secondary_claims`
 - [ ] `majority`
 - [ ] `near_complete`

@@ -2,4 +2,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Attempt the paper's 512-particle PointMNIST setting on the same 10k/2k subset, using an 8-epoch schedule based on the 256-point run's early best checkpoint. Includes the PointNet sanity baseline and writes scores.json."
+notes: "Continue the 512-particle NPA checkpoint for 4 epochs at lr=5e-4. The previous paper-scale run reached 90.85% and was still best at its final epoch, so this tests whether a short lower-LR continuation improves the core result."

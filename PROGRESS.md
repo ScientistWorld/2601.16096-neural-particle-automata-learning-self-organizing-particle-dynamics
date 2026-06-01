@@ -40,10 +40,19 @@ Scale-up job `9b3c40db-40a` completed successfully on 256-point PointMNIST with 
 
 This extends the core claim to an additional particle resolution and moves the reproduction closer to the paper's 512-point setup.
 
+Paper-scale job `ceb222e0-ff8` completed successfully on 512-point PointMNIST with 10,000 training examples and 2,000 test examples.
+
+- NPA best and final accuracy: 90.85% at epoch 8.
+- PointNet-style sanity baseline accuracy: 55.15%.
+- NPA parameter count: 28.186k, matching the paper's reported 21k + 7k scale.
+- The evaluator records the paper-scale constraint metric `n_points = 512`, so future submissions cannot improve the score by silently reducing the particle count.
+
+This reproduces the core claim at the paper's PointMNIST particle count: a compact local NPA rule learns self-classifying digit particles and substantially outperforms the sanity baseline.
+
 ## Remaining
 
-- Run the 512-point PointMNIST job with 10,000 train examples, 2,000 test examples, and 8 epochs. The shorter schedule is based on the 256-point run, where the best checkpoint arrived at epoch 7 and later epochs became unstable.
-- If the 512-point result is strong, package the environment as the final reusable reproduction; otherwise tune the schedule around the observed best epoch.
+- Continue the 512-point checkpoint for a short low-learning-rate schedule. The previous 512-point run reached its best result at the final epoch, so additional optimization may reduce the gap to the paper's 98.42%.
+- If continuation improves or stabilizes the paper-scale result, update the final documentation and mark the environment ready.
 - Add optional robustness/stability measurements after the core claim is established.
 
 ## Issues
@@ -59,3 +68,5 @@ The first submitted job is a smoke test using 128 points and small train/test su
 After the smoke job, the NPA readout was changed from a single linear layer to a 16 -> 256 -> 10 MLP so the parameter count matches the paper's reported 21k + 7k split. Training loss now supervises every particle's readout against the one-hot label to better match the paper's consensus-classification behavior.
 
 The implementation now saves the best validation/test checkpoint metrics during a run rather than only reporting the final epoch. This keeps stochastic rollout instability from discarding a better learned rule observed earlier in the same training schedule.
+
+The 512-point result uses a 10,000/2,000 train/test subset instead of the full MNIST train/test split to fit the available runtime with the dense PyTorch SPH implementation.

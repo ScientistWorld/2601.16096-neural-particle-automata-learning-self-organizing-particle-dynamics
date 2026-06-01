@@ -29,6 +29,13 @@
 - This reproduces the core NPA classification behavior at an additional particle resolution with the same compact parameter count.
 - Remaining gap: the next job attempts the paper's 512-point setting.
 
+### [2026-06-01 18:35] - core_claim_plus
+
+- 512-point paper-scale run `ceb222e0-ff8` reached 90.85% accuracy on 2,000 held-out PointMNIST examples.
+- The PointNet-style sanity baseline reached 55.15% on the same 512-point split.
+- This keeps the paper's particle-count constraint and compact parameter-count constraint while demonstrating a large accuracy gain from the NPA method.
+- Remaining gap: continue the 512-point checkpoint with a shorter low-learning-rate schedule to see whether the result moves closer to the paper's reported 98.42%.
+
 ## Stop Justification
 
-Documentation draft only; milestone remains `none`.
+Not stopped. The next job continues the paper-scale checkpoint because the previous run achieved its best score at the final epoch.

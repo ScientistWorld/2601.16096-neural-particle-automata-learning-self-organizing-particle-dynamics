@@ -15,6 +15,13 @@ TRAIN_SIZE="${TRAIN_SIZE:-10000}"
 TEST_SIZE="${TEST_SIZE:-2000}"
 EPOCHS="${EPOCHS:-8}"
 BATCH_SIZE="${BATCH_SIZE:-8}"
+LR="${LR:-0.001}"
+WEIGHT_DECAY="${WEIGHT_DECAY:-0.1}"
+RESUME="${RESUME:-}"
+RESUME_ARGS=()
+if [ -n "${RESUME}" ]; then
+  RESUME_ARGS=(--resume "${RESUME}")
+fi
 
 python data/prepare_pointmnist.py \
   --n-points "${N_POINTS}" \
@@ -28,6 +35,9 @@ python method/train_pointmnist.py \
   --test-size "${TEST_SIZE}" \
   --epochs "${EPOCHS}" \
   --batch-size "${BATCH_SIZE}" \
-  --out-dir checkpoints/pointmnist_npa
+  --lr "${LR}" \
+  --weight-decay "${WEIGHT_DECAY}" \
+  --out-dir checkpoints/pointmnist_npa \
+  "${RESUME_ARGS[@]}"
 
 bash scripts/evaluate.sh

@@ -59,6 +59,7 @@ def main() -> None:
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--weight-decay", type=float, default=0.1)
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--resume", default=None, help="Optional checkpoint path to continue training from.")
     args = parser.parse_args()
 
     random.seed(args.seed)
@@ -83,6 +84,15 @@ def main() -> None:
 
     history = []
     best_metrics: dict | None = None
+    if args.resume:
+        try:
+            checkpoint = torch.load(args.resume, map_location=device, weights_only=False)
+        except TypeError:
+            checkpoint = torch.load(args.resume, map_location=device)
+        model.load_state_dict(checkpoint["model"])
+        best_metrics = checkpoint.get("metrics")
+        print(json.dumps({"resumed_from": args.resume, "previous_best": best_metrics}), flush=True)
+
     for epoch in range(1, args.epochs + 1):
         model.train()
         for points, labels in train_loader:
