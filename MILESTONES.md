@@ -41,5 +41,10 @@
 - The fixed NPA reached 76.0% best-checkpoint accuracy from prediction-based evaluation, compared with 53.4% for the PointNet-style baseline.
 - This confirms the corrected implementation supports the core claim on an additional particle-resolution setting; submitted a 512-point corrected run to test the paper's reported particle count.
 
+### [2026-06-01 20:30] - core_claim_plus
+- Corrected 512-point job `d823b282-12b` completed successfully at the paper's particle count with 10,000 train and 2,000 test examples.
+- The fixed NPA reached 87.1% prediction-based accuracy, compared with 61.8% for the PointNet-style baseline, preserving the 28.186k-parameter compact-model constraint.
+- Submitted a lower-learning-rate continuation from the best 512-point checkpoint because the best epoch was the final epoch and the test L2 loss was still decreasing.
+
 ## Stop Justification
-- Completion pending the 512-point corrected-method job result.
+- Completion pending the 512-point continuation result.

@@ -4,7 +4,7 @@
 
 The workspace is scoped to the PointMNIST experiment from "Neural Particle Automata: Learning Self-Organizing Particle Dynamics." The problem and evaluation briefings define the benchmark without method details, while the method briefing summarizes the paper's NPA PointMNIST approach.
 
-Current milestone after follow-up audit: `core_claim_plus`. The corrected implementation reproduces the claim on 128-point and 256-point settings; a 512-point corrected run is pending to test the paper's reported particle count.
+Current milestone after follow-up audit: `core_claim_plus`. The corrected implementation reproduces the claim on 128-point, 256-point, and 512-point settings; a 512-point continuation is pending to see whether the paper-count result can be improved.
 
 Implemented components:
 
@@ -90,6 +90,13 @@ Corrected 256-point job `815e2661-528` completed successfully on PointMNIST with
 - PointNet-style sanity baseline accuracy: 53.4%.
 - NPA parameter count: 28.186k.
 - The result is lower than the 128-point run but still supports the core claim at an additional particle resolution using the corrected zero-state, state-pool training path.
+
+Corrected 512-point job `d823b282-12b` completed successfully at the paper's particle count with 10,000 training examples and 2,000 test examples.
+
+- Corrected NPA best-checkpoint accuracy: 87.1%.
+- PointNet-style sanity baseline accuracy: 61.8%.
+- NPA parameter count: 28.186k.
+- The best checkpoint was the final epoch, and test L2 loss was still decreasing, so a lower-learning-rate continuation was submitted from this checkpoint.
 
 ## Deviations from Paper
 

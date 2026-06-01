@@ -22,28 +22,22 @@ y = m(x, steps=2)
 print("npa_smoke_logits", tuple(y.shape), "params", sum(p.numel() for p in m.parameters()))
 PY
 
-rm -rf checkpoints/pointmnist_npa_512_corrected checkpoints/pointmnist_pointnet_512_corrected
-
 python data/prepare_pointmnist.py --n-points 512 --max-train 10000 --max-test 2000 --seed 0
-
-python baseline/pointnet_baseline.py \
-  --n-points 512 \
-  --train-size 10000 \
-  --test-size 2000 \
-  --epochs 5 \
-  --out-dir checkpoints/pointmnist_pointnet_512_corrected
 
 python method/train_pointmnist.py \
   --n-points 512 \
   --train-size 10000 \
   --test-size 2000 \
-  --epochs 8 \
+  --epochs 6 \
   --batch-size 4 \
   --steps-min 12 \
   --steps-max 24 \
   --eval-steps 24 \
   --pool-size 1024 \
   --reset-prob 0.25 \
+  --lr 0.0001 \
+  --resume checkpoints/pointmnist_npa_512_corrected/model.pt \
+  --epoch-offset 8 \
   --out-dir checkpoints/pointmnist_npa_512_corrected
 
 bash scripts/evaluate.sh \

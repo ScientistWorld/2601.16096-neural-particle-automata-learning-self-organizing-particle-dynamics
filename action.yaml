@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Corrected 512-point PointMNIST run at the paper's particle count: 10000 train / 2000 test, 8 NPA epochs, persistent state pool, zero-state resets, baseline, and prediction-based evaluation."
+notes: "Continue the corrected 512-point NPA checkpoint for 6 epochs at lr=1e-4, preserving the existing 512-point baseline and re-running prediction-based evaluation."
