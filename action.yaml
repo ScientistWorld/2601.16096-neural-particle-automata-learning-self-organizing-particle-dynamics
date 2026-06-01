@@ -1,5 +1,8 @@
-action: done
-gpus: 0
+# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
+# Do NOT sleep, poll, or wait for jobs. The system reads this file
+# only after your turn ends. Sleeping blocks the entire pipeline.
+action: pending
+gpus: 1
 test: false
-milestone: core_claim_plus
-notes: "Finished PointMNIST reproduction. NPA reaches 95.45% at the paper's 512-particle setting with 28.186k parameters, versus 55.15% for the sanity baseline and 98.42% reported by the paper. Environment, evaluator, scoring docs, and end-to-end reproduction script are packaged."
+milestone: core_claim
+notes: ""
