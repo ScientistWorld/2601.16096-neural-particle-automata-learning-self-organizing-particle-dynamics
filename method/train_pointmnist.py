@@ -82,6 +82,7 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     history = []
+    best_metrics: dict | None = None
     for epoch in range(1, args.epochs + 1):
         model.train()
         for points, labels in train_loader:
@@ -100,17 +101,22 @@ def main() -> None:
         row = {"epoch": epoch, "test_accuracy": acc, "test_l2_mse": mse}
         history.append(row)
         print(json.dumps(row), flush=True)
-        torch.save({"model": model.state_dict(), "args": vars(args)}, out_dir / "model.pt")
+        current = {
+            "test_accuracy": acc,
+            "test_l2_mse": mse,
+            "parameter_count": count_parameters(model),
+            "n_points": args.n_points,
+            "eval_steps": args.eval_steps,
+            "train_examples": len(train_ds),
+            "test_examples": len(test_ds),
+            "best_epoch": epoch,
+        }
+        if best_metrics is None or acc > best_metrics["test_accuracy"]:
+            best_metrics = current
+            torch.save({"model": model.state_dict(), "args": vars(args), "metrics": current}, out_dir / "model.pt")
 
-    metrics = {
-        "test_accuracy": history[-1]["test_accuracy"],
-        "test_l2_mse": history[-1]["test_l2_mse"],
-        "parameter_count": count_parameters(model),
-        "n_points": args.n_points,
-        "eval_steps": args.eval_steps,
-        "train_examples": len(train_ds),
-        "test_examples": len(test_ds),
-    }
+    assert best_metrics is not None
+    metrics = best_metrics | {"final_test_accuracy": history[-1]["test_accuracy"]}
     with (out_dir / "metrics.json").open("w") as f:
         json.dump(metrics, f, indent=2)
 

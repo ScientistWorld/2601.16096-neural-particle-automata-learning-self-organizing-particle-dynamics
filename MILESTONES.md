@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: method_runs**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -14,6 +14,13 @@
 
 - The paper's actual NPA algorithm executes end to end on a scaled PointMNIST setting.
 - The first score was 19.53% accuracy after one tiny smoke epoch, which is expected to be undertrained.
+
+### [2026-06-01 17:03] - core_claim
+
+- Longer scaled PointMNIST run `acab66c4-ef1` reached 89.4% final accuracy and 90.8% best observed accuracy with the NPA method.
+- The PointNet-style sanity baseline reached 41.4% on the same 128-point split.
+- This demonstrates the paper's central claim on a reduced but non-trivial setting: local SPH/NPA particle communication can learn self-classifying digit point clouds.
+- Remaining gap: the paper reports 98.42% at 512 points; the next job scales to 256 points before attempting the full 512-point setting.
 
 ## Stop Justification
 

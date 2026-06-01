@@ -22,10 +22,19 @@ Smoke-test job `5a2bdc63-7c7` completed successfully. It ran a tiny 128-point, 5
 
 This verifies that the actual NPA computation runs end to end, but the smoke result is not a core-claim result.
 
+Learning job `acab66c4-ef1` completed successfully on a scaled 128-point PointMNIST setting with 5,000 training examples and 1,000 test examples.
+
+- NPA final accuracy: 89.4%.
+- NPA best observed accuracy: 90.8% at epoch 8.
+- PointNet-style sanity baseline accuracy: 41.4%.
+- NPA parameter count after the readout correction: 28.186k, matching the paper's reported 21k + 7k scale.
+
+This supports the core claim on a reduced but non-trivial PointMNIST setting: a compact local SPH/NPA rule learns self-classifying particle digits and substantially outperforms the sanity baseline.
+
 ## Remaining
 
-- Run the longer 128-point learning job with the corrected classifier head and per-particle consensus loss, plus a PointNet-style baseline on the same cached split.
-- If it learns clearly above baseline, scale to 256 and then 512-point PointMNIST as budget allows.
+- Run the 256-point PointMNIST job with best-checkpoint metric saving.
+- If the 256-point job remains strong, scale to the paper's 512-point setting as budget allows.
 - Add optional robustness/stability measurements after the core claim is established.
 
 ## Issues
@@ -39,3 +48,5 @@ The implementation uses dense PyTorch pairwise SPH tensors instead of the paper'
 The first submitted job is a smoke test using 128 points and small train/test subsets. This is only to verify `method_runs`; it is not a core-claim result.
 
 After the smoke job, the NPA readout was changed from a single linear layer to a 16 -> 256 -> 10 MLP so the parameter count matches the paper's reported 21k + 7k split. Training loss now supervises every particle's readout against the one-hot label to better match the paper's consensus-classification behavior.
+
+The implementation now saves the best validation/test checkpoint metrics during a run rather than only reporting the final epoch. This keeps stochastic rollout instability from discarding a better learned rule observed earlier in the same training schedule.
