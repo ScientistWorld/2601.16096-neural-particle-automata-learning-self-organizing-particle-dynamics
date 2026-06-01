@@ -4,6 +4,8 @@
 
 The workspace is scoped to the PointMNIST experiment from "Neural Particle Automata: Learning Self-Organizing Particle Dynamics." The problem and evaluation briefings define the benchmark without method details, while the method briefing summarizes the paper's NPA PointMNIST approach.
 
+Current milestone after follow-up audit: `core_claim`. The inherited results support the paper's core PointMNIST claim, but code fidelity issues were found and fixed; corrected-method results are pending a submitted smoke job before restoring `core_claim_plus`.
+
 Implemented components:
 
 - PointMNIST generation from MNIST IDX files using 224x224 foreground sampling and farthest point sampling.
@@ -68,6 +70,8 @@ Final continuation job `74c3e35a-7bd` resumed the 95.25% checkpoint for four epo
 ## Issues
 
 Local validation cannot execute PyTorch because the login environment does not have `torch` installed. This is expected; dependencies are installed by `environment/setup.sh` in the compute container.
+
+Follow-up audit found that the inherited implementation seeded hidden states with absolute coordinates, omitted the paper's persistent state pool, used hard state clipping instead of an overflow regularizer, and let evaluation copy metrics from JSON files. The current code removes coordinate seeding, adds state-pool training and overflow regularization, writes prediction artifacts, and makes `eval/` compute accuracy against held-out labels.
 
 ## Deviations from Paper
 

@@ -61,9 +61,14 @@ def main() -> None:
             opt.step()
     model.eval()
     correct = total = 0
+    all_pred = []
+    all_logits = []
     with torch.no_grad():
         for x, y in test_loader:
-            pred = model(x.to(device)).argmax(-1).cpu()
+            logits = model(x.to(device)).cpu()
+            pred = logits.argmax(-1)
+            all_pred.append(pred.numpy())
+            all_logits.append(logits.numpy())
             correct += int((pred == y).sum())
             total += len(y)
     out = Path(args.out_dir)
@@ -75,6 +80,11 @@ def main() -> None:
     }
     with (out / "metrics.json").open("w") as f:
         json.dump(metrics, f, indent=2)
+    np.savez_compressed(
+        out / "predictions.npz",
+        predictions=np.concatenate(all_pred, axis=0).astype(np.int64),
+        logits=np.concatenate(all_logits, axis=0).astype(np.float32),
+    )
     print(json.dumps(metrics), flush=True)
 
 

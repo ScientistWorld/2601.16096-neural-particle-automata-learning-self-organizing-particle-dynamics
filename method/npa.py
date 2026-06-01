@@ -98,37 +98,50 @@ class NPAClassifier(nn.Module):
         nn.init.zeros_(self.update[-1].weight)
         nn.init.zeros_(self.update[-1].bias)
 
-    def initial_state(self, labels_hint: torch.Tensor) -> torch.Tensor:
-        return torch.zeros((*labels_hint.shape, self.channels), device=labels_hint.device)
-
     def rollout(
         self,
         points: torch.Tensor,
         steps: int,
         update_prob: float = 0.5,
         train_mode: bool | None = None,
-    ) -> torch.Tensor:
+        initial_state: torch.Tensor | None = None,
+        return_delta_norm: bool = False,
+    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:
         train_mode = self.training if train_mode is None else train_mode
-        state = torch.zeros(points.shape[0], points.shape[1], self.channels, device=points.device)
-        # Encode normalized coordinates into the first two hidden channels so
-        # the local rule can infer geometry while still communicating locally.
-        state[:, :, :2] = points * 2.0 - 1.0
+        if initial_state is None:
+            state = torch.zeros(points.shape[0], points.shape[1], self.channels, device=points.device)
+        else:
+            state = initial_state
+        delta_norm = torch.zeros((), device=points.device, dtype=points.dtype)
         for _ in range(steps):
             perception = sph_perception(points, state, self.eps)
             delta = self.update(perception)
             if train_mode and update_prob < 1.0:
                 mask = (torch.rand(points.shape[:2], device=points.device) < update_prob).to(points.dtype)
                 delta = delta * mask[..., None]
+            delta_norm = delta_norm + delta.pow(2).mean()
             state = state + delta
-            state = state.clamp(-8.0, 8.0)
+        if return_delta_norm:
+            return state, delta_norm / max(steps, 1)
         return state
 
-    def particle_logits(self, points: torch.Tensor, steps: int, update_prob: float = 0.5) -> torch.Tensor:
-        state = self.rollout(points, steps=steps, update_prob=update_prob)
+    def particle_logits(
+        self,
+        points: torch.Tensor,
+        steps: int,
+        update_prob: float = 0.5,
+        initial_state: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        state = self.rollout(points, steps=steps, update_prob=update_prob, initial_state=initial_state)
         return self.readout(state)
 
     def forward(self, points: torch.Tensor, steps: int, update_prob: float = 0.5) -> torch.Tensor:
         return self.particle_logits(points, steps=steps, update_prob=update_prob).mean(dim=1)
+
+
+def overflow_loss(state: torch.Tensor, bound: float = 1.0) -> torch.Tensor:
+    """NCA-style penalty for states outside the bounded active range."""
+    return (state.abs() - bound).clamp_min(0.0).pow(2).mean()
 
 
 def count_parameters(module: nn.Module) -> int:

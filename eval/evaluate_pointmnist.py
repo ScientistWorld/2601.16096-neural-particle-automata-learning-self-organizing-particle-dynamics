@@ -1,5 +1,11 @@
 #!/usr/bin/env python3
-"""Evaluate saved PointMNIST reproduction metrics into scoring/scores.json."""
+"""Evaluate PointMNIST predictions into scoring/scores.json.
+
+The evaluator is method-independent: it reads prediction artifacts produced by
+the submitted method and compares them with held-out labels loaded from data/.
+Metrics JSON files are used only for constraint metadata such as parameter
+count and point count.
+"""
 
 from __future__ import annotations
 
@@ -7,18 +13,35 @@ import argparse
 import json
 from pathlib import Path
 
+import numpy as np
+
 
 def load_metrics(path: Path) -> dict:
     with path.open() as f:
         return json.load(f)
 
 
-def maybe_result(path: Path) -> dict | None:
-    if not path.exists():
+def load_labels(data_dir: Path, n_points: int, test_size: int | None) -> np.ndarray:
+    with np.load(data_dir / f"pointmnist_test_{n_points}.npz") as data:
+        labels = data["labels"].astype(np.int64)
+    if test_size is not None:
+        labels = labels[:test_size]
+    return labels
+
+
+def maybe_result(metrics_path: Path, predictions_path: Path, labels: np.ndarray) -> dict | None:
+    if not metrics_path.exists() or not predictions_path.exists():
         return None
-    m = load_metrics(path)
+    m = load_metrics(metrics_path)
+    with np.load(predictions_path) as pred_data:
+        predictions = pred_data["predictions"].astype(np.int64)
+    if predictions.shape[0] != labels.shape[0]:
+        raise ValueError(
+            f"{predictions_path} has {predictions.shape[0]} predictions but expected {labels.shape[0]}"
+        )
+    accuracy = float((predictions == labels).mean())
     return {
-        "test_accuracy": float(m["test_accuracy"]),
+        "test_accuracy": accuracy,
         "parameter_count_k": float(m["parameter_count"]) / 1000.0,
         "n_points": float(m.get("n_points", 512)),
     }
@@ -27,15 +50,21 @@ def maybe_result(path: Path) -> dict | None:
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--npa-metrics", default="checkpoints/pointmnist_npa/metrics.json")
+    parser.add_argument("--npa-predictions", default="checkpoints/pointmnist_npa/predictions.npz")
     parser.add_argument("--baseline-metrics", default="checkpoints/pointmnist_pointnet/metrics.json")
+    parser.add_argument("--baseline-predictions", default="checkpoints/pointmnist_pointnet/predictions.npz")
+    parser.add_argument("--data-dir", default="data/pointmnist")
+    parser.add_argument("--n-points", type=int, default=512)
+    parser.add_argument("--test-size", type=int, default=2000)
     parser.add_argument("--out", default="scoring/scores.json")
     args = parser.parse_args()
 
+    labels = load_labels(Path(args.data_dir), args.n_points, args.test_size)
     results = {}
-    npa = maybe_result(Path(args.npa_metrics))
+    npa = maybe_result(Path(args.npa_metrics), Path(args.npa_predictions), labels)
     if npa:
         results["npa"] = npa
-    pointnet = maybe_result(Path(args.baseline_metrics))
+    pointnet = maybe_result(Path(args.baseline_metrics), Path(args.baseline_predictions), labels)
     if pointnet:
         results["pointnet_small"] = pointnet
 
