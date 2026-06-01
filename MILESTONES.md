@@ -47,4 +47,4 @@
 - Submitted a lower-learning-rate continuation from the best 512-point checkpoint because the best epoch was the final epoch and the test L2 loss was still decreasing.
 
 ## Stop Justification
-- Completion pending the 512-point continuation result.
+- Completed at milestone `core_claim_plus`.
