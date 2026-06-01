@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
+action: done
 gpus: 1
 test: false
 milestone: core_claim
-notes: ""
+notes: "Reproduced the PointMNIST core claim with the actual NPA/SPH local update method: 95.45% NPA accuracy at 512 points versus 55.15% PointNet-style baseline; validation passes and environment is packaged."
