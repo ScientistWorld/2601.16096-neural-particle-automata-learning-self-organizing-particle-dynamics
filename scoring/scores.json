@@ -3,14 +3,14 @@
     "pointmnist_classification": {
       "results": {
         "npa": {
-          "test_accuracy": 0.9545,
+          "test_accuracy": 0.171875,
           "parameter_count_k": 28.186,
-          "n_points": 512.0
+          "n_points": 128.0
         },
         "pointnet_small": {
-          "test_accuracy": 0.5515,
+          "test_accuracy": 0.1484375,
           "parameter_count_k": 26.314,
-          "n_points": 512.0
+          "n_points": 128.0
         }
       }
     }
