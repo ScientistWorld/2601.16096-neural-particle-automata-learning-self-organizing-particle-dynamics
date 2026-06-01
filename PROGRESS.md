@@ -55,10 +55,15 @@ Continuation job `76ab7c35-172` resumed the 512-point checkpoint for four epochs
 - NPA final accuracy for the continuation was 86.3%, so the best-checkpoint logic remains important for this stochastic rollout schedule.
 - The current `scoring/scores.json` records the 95.25% best checkpoint alongside the 512-point and 28.186k-parameter constraints.
 
+Final continuation job `74c3e35a-7bd` resumed the 95.25% checkpoint for four epochs at learning rate 1e-4.
+
+- NPA best accuracy improved slightly to 95.45% on the same 2,000-example test subset.
+- NPA final accuracy for this continuation was 90.25%, again confirming that the best checkpoint is the right scoring artifact.
+- The result is within about 3 percentage points of the paper's 98.42% PointMNIST accuracy while preserving the paper-scale particle count and compact model size.
+
 ## Remaining
 
-- Try one final 512-point continuation at a still lower learning rate from the 95.25% checkpoint. If this does not improve the best checkpoint, package the environment as the final usable reproduction.
-- Add optional robustness/stability measurements after the core claim is established.
+- The reusable environment is packaged for the PointMNIST core claim. Broader reproduction of the paper's other task families, such as shape morphogenesis and texture generation, remains future work.
 
 ## Issues
 

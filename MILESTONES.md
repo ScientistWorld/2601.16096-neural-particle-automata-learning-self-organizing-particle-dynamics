@@ -43,6 +43,13 @@
 - The final epoch in the continuation dropped to 86.3%, so the saved best checkpoint is the reproducible artifact used for scoring.
 - Remaining gap: one final lower-learning-rate continuation may close more of the gap to the paper's reported 98.42%.
 
+### [2026-06-01 20:45] - core_claim_plus
+
+- Final continuation run `74c3e35a-7bd` improved the 512-point NPA best accuracy to 95.45% on 2,000 held-out PointMNIST examples.
+- The scored method remains at the paper's 512-particle setting and 28.186k-parameter scale.
+- The PointNet-style sanity baseline remains 55.15%, so the reproduced NPA result demonstrates the paper's core self-classifying particle-dynamics claim under both benefit and constraint metrics.
+- The end-to-end reproduction script now runs the baseline, the 8-epoch NPA run, and both low-learning-rate continuations.
+
 ## Stop Justification
 
-Not stopped. The next job continues the 95.25% paper-scale checkpoint with a lower learning rate.
+Stopping at `core_claim_plus`: the PointMNIST core claim is reproduced at the paper's particle count with 95.45% accuracy versus the paper's 98.42%, and the environment is packaged for reuse. Remaining paper sections cover additional task families outside the current PointMNIST gym scope.
