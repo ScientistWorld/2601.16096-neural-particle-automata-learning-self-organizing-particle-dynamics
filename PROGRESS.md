@@ -73,6 +73,8 @@ Local validation cannot execute PyTorch because the login environment does not h
 
 Follow-up audit found that the inherited implementation seeded hidden states with absolute coordinates, omitted the paper's persistent state pool, used hard state clipping instead of an overflow regularizer, and let evaluation copy metrics from JSON files. The current code removes coordinate seeding, adds state-pool training and overflow regularization, writes prediction artifacts, and makes `eval/` compute accuracy against held-out labels.
 
+Corrective smoke job `1dc18501-0f3` completed successfully with the fixed algorithm and prediction-based evaluator. It used only one epoch on 128-point/512-train/128-test data, reaching 17.19% NPA accuracy versus 14.84% baseline accuracy. This verifies the corrected method path but is not a core-claim result.
+
 ## Deviations from Paper
 
 The implementation uses dense PyTorch pairwise SPH tensors instead of the paper's custom hash-grid CUDA kernels. This preserves the NPA/SPH computation but is a reduced-scale implementation for reproducibility in this benchmark environment.

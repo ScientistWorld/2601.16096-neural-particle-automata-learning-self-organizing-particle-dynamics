@@ -88,6 +88,7 @@ def main() -> None:
     parser.add_argument("--lr", type=float, default=1e-3)
     parser.add_argument("--weight-decay", type=float, default=0.1)
     parser.add_argument("--pool-size", type=int, default=1024)
+    parser.add_argument("--reset-prob", type=float, default=0.1)
     parser.add_argument("--overflow-weight", type=float, default=1e-3)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--resume", default=None, help="Optional checkpoint path to continue training from.")
@@ -141,6 +142,10 @@ def main() -> None:
             labels = labels.to(device)
             pool_idx = (idx % pool_size).long()
             init_state = state_pool[pool_idx].to(device)
+            if args.reset_prob > 0:
+                reset_mask = torch.rand(init_state.shape[0], device=device) < args.reset_prob
+                init_state = init_state.clone()
+                init_state[reset_mask] = 0.0
             steps = random.randint(args.steps_min, args.steps_max)
             final_state, delta_norm = model.rollout(
                 points,
@@ -174,6 +179,8 @@ def main() -> None:
             "eval_steps": args.eval_steps,
             "train_examples": len(train_ds),
             "test_examples": len(test_ds),
+            "pool_size": pool_size,
+            "reset_prob": args.reset_prob,
             "best_epoch": reported_epoch,
         }
         if best_metrics is None or acc > best_metrics["test_accuracy"]:

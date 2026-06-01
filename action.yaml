@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim
-notes: "Corrective smoke job for the fixed NPA: no coordinate-seeded state, persistent state pool, overflow regularization, prediction-artifact evaluation. Runs 128-point/512-train/128-test one-epoch baseline and NPA to verify the pipeline."
+notes: "Longer corrected NPA run on 128-point PointMNIST: 5000 train / 1000 test, 12 epochs, paper-style rollout length and state pool with zero-state resets, plus baseline and prediction-based evaluation."

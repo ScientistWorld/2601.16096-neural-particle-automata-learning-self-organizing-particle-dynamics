@@ -17,6 +17,9 @@ EPOCHS="${EPOCHS:-8}"
 BATCH_SIZE="${BATCH_SIZE:-8}"
 LR="${LR:-0.001}"
 WEIGHT_DECAY="${WEIGHT_DECAY:-0.1}"
+POOL_SIZE="${POOL_SIZE:-1024}"
+RESET_PROB="${RESET_PROB:-0.1}"
+OVERFLOW_WEIGHT="${OVERFLOW_WEIGHT:-0.001}"
 RESUME="${RESUME:-}"
 EPOCH_OFFSET="${EPOCH_OFFSET:-0}"
 RESUME_ARGS=()
@@ -38,6 +41,9 @@ python method/train_pointmnist.py \
   --batch-size "${BATCH_SIZE}" \
   --lr "${LR}" \
   --weight-decay "${WEIGHT_DECAY}" \
+  --pool-size "${POOL_SIZE}" \
+  --reset-prob "${RESET_PROB}" \
+  --overflow-weight "${OVERFLOW_WEIGHT}" \
   --epoch-offset "${EPOCH_OFFSET}" \
   --out-dir checkpoints/pointmnist_npa \
   "${RESUME_ARGS[@]}"

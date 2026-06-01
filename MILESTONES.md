@@ -28,7 +28,8 @@
 ### [2026-06-01 19:45] - core_claim
 - Follow-up audit found fidelity issues in the inherited code: coordinate-seeded hidden states, no persistent state pool, hard clipping instead of overflow regularization, and evaluator trust in metrics files.
 - Removed coordinate seeding, added persistent state-pool training and overflow regularization, and changed evaluation to compute accuracy from prediction artifacts against held-out labels.
-- Submitted a corrective GPU smoke job for the fixed training and evaluation path; `core_claim_plus` should only be restored after corrected results are available.
+- Corrective smoke job `1dc18501-0f3` completed successfully, verifying the fixed training and prediction-based evaluation path on a tiny 128-point run.
+- Added stochastic pool resets so training continues to expose the model to zero-state rollouts used at evaluation, then submitted a longer 128-point corrected learning job.
 
 ## Stop Justification
 - Completion pending corrected-method job results.
