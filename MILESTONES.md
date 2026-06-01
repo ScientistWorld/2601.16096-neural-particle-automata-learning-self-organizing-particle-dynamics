@@ -51,5 +51,4 @@
 - The end-to-end reproduction script now runs the baseline, the 8-epoch NPA run, and both low-learning-rate continuations.
 
 ## Stop Justification
-
-Stopping at `core_claim_plus`: the PointMNIST core claim is reproduced at the paper's particle count with 95.45% accuracy versus the paper's 98.42%, and the environment is packaged for reuse. Remaining paper sections cover additional task families outside the current PointMNIST gym scope.
+- Completed at milestone `core_claim_plus`.
