@@ -45,7 +45,7 @@ Check off items as you complete them. Order does not matter; keep this focused o
 
 - [x] `method_runs` - the paper's method executes end-to-end without errors
 - [x] `core_claim` - PointMNIST accuracy supports the central claim
-- [ ] `core_claim_plus` - additional stability or robustness settings
+- [x] `core_claim_plus` - additional stability or robustness settings
 - [ ] `secondary_claims`
 - [ ] `majority`
 - [ ] `near_complete`

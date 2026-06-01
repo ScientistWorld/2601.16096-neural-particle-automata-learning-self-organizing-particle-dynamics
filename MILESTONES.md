@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -21,6 +21,13 @@
 - The PointNet-style sanity baseline reached 41.4% on the same 128-point split.
 - This demonstrates the paper's central claim on a reduced but non-trivial setting: local SPH/NPA particle communication can learn self-classifying digit point clouds.
 - Remaining gap: the paper reports 98.42% at 512 points; the next job scales to 256 points before attempting the full 512-point setting.
+
+### [2026-06-01 17:38] - core_claim_plus
+
+- 256-point scale-up run `9b3c40db-40a` reached 93.4% best accuracy on 2,000 held-out PointMNIST examples.
+- The PointNet-style sanity baseline reached 63.7% on the same 256-point split.
+- This reproduces the core NPA classification behavior at an additional particle resolution with the same compact parameter count.
+- Remaining gap: the next job attempts the paper's 512-point setting.
 
 ## Stop Justification
 

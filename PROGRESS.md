@@ -31,10 +31,19 @@ Learning job `acab66c4-ef1` completed successfully on a scaled 128-point PointMN
 
 This supports the core claim on a reduced but non-trivial PointMNIST setting: a compact local SPH/NPA rule learns self-classifying particle digits and substantially outperforms the sanity baseline.
 
+Scale-up job `9b3c40db-40a` completed successfully on 256-point PointMNIST with 10,000 training examples and 2,000 test examples.
+
+- NPA best accuracy: 93.4% at epoch 7.
+- NPA final accuracy: 81.55%, showing later-epoch instability but preserving the best checkpoint.
+- PointNet-style sanity baseline accuracy: 63.7%.
+- NPA parameter count: 28.186k.
+
+This extends the core claim to an additional particle resolution and moves the reproduction closer to the paper's 512-point setup.
+
 ## Remaining
 
-- Run the 256-point PointMNIST job with best-checkpoint metric saving.
-- If the 256-point job remains strong, scale to the paper's 512-point setting as budget allows.
+- Run the 512-point PointMNIST job with 10,000 train examples, 2,000 test examples, and 8 epochs. The shorter schedule is based on the 256-point run, where the best checkpoint arrived at epoch 7 and later epochs became unstable.
+- If the 512-point result is strong, package the environment as the final reusable reproduction; otherwise tune the schedule around the observed best epoch.
 - Add optional robustness/stability measurements after the core claim is established.
 
 ## Issues
