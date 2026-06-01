@@ -3,6 +3,6 @@
 # only after your turn ends. Sleeping blocks the entire pipeline.
 action: submit
 gpus: 1
-test: true
-milestone: core_claim
-notes: "Corrected 256-point PointMNIST run: 5000 train / 1000 test, 8 NPA epochs with paper-style rollout length, persistent state pool, zero-state resets, baseline, and prediction-based evaluation to test core_claim_plus coverage."
+test: false
+milestone: core_claim_plus
+notes: "Corrected 512-point PointMNIST run at the paper's particle count: 10000 train / 2000 test, 8 NPA epochs, persistent state pool, zero-state resets, baseline, and prediction-based evaluation."

@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -36,5 +36,10 @@
 - The fixed NPA reached 84.8% accuracy from prediction-based evaluation, compared with 53.8% for the PointNet-style sanity baseline, while preserving the 28.186k-parameter compact-model constraint.
 - Submitted a 256-point corrected run to test whether the result holds at an additional particle resolution before restoring `core_claim_plus`.
 
+### [2026-06-01 20:12] - core_claim_plus
+- Corrected 256-point job `815e2661-528` completed successfully.
+- The fixed NPA reached 76.0% best-checkpoint accuracy from prediction-based evaluation, compared with 53.4% for the PointNet-style baseline.
+- This confirms the corrected implementation supports the core claim on an additional particle-resolution setting; submitted a 512-point corrected run to test the paper's reported particle count.
+
 ## Stop Justification
-- Completion pending the 256-point corrected-method job result.
+- Completion pending the 512-point corrected-method job result.
