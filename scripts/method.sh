@@ -18,6 +18,7 @@ BATCH_SIZE="${BATCH_SIZE:-8}"
 LR="${LR:-0.001}"
 WEIGHT_DECAY="${WEIGHT_DECAY:-0.1}"
 RESUME="${RESUME:-}"
+EPOCH_OFFSET="${EPOCH_OFFSET:-0}"
 RESUME_ARGS=()
 if [ -n "${RESUME}" ]; then
   RESUME_ARGS=(--resume "${RESUME}")
@@ -37,6 +38,7 @@ python method/train_pointmnist.py \
   --batch-size "${BATCH_SIZE}" \
   --lr "${LR}" \
   --weight-decay "${WEIGHT_DECAY}" \
+  --epoch-offset "${EPOCH_OFFSET}" \
   --out-dir checkpoints/pointmnist_npa \
   "${RESUME_ARGS[@]}"
 

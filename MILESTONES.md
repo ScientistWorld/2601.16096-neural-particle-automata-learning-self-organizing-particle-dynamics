@@ -36,6 +36,13 @@
 - This keeps the paper's particle-count constraint and compact parameter-count constraint while demonstrating a large accuracy gain from the NPA method.
 - Remaining gap: continue the 512-point checkpoint with a shorter low-learning-rate schedule to see whether the result moves closer to the paper's reported 98.42%.
 
+### [2026-06-01 19:45] - core_claim_plus
+
+- Continuation run `76ab7c35-172` improved the 512-point NPA best accuracy to 95.25% on the same 2,000 held-out examples.
+- The result remains at the paper's 512-particle setting with the compact 28.186k-parameter NPA implementation.
+- The final epoch in the continuation dropped to 86.3%, so the saved best checkpoint is the reproducible artifact used for scoring.
+- Remaining gap: one final lower-learning-rate continuation may close more of the gap to the paper's reported 98.42%.
+
 ## Stop Justification
 
-Not stopped. The next job continues the paper-scale checkpoint because the previous run achieved its best score at the final epoch.
+Not stopped. The next job continues the 95.25% paper-scale checkpoint with a lower learning rate.

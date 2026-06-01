@@ -30,7 +30,8 @@ TRAIN_SIZE=10000 \
 TEST_SIZE=2000 \
 EPOCHS=4 \
 BATCH_SIZE=2 \
-LR=0.0005 \
+LR=0.0001 \
+EPOCH_OFFSET=12 \
 bash scripts/method.sh
 
 python validate.py --compare

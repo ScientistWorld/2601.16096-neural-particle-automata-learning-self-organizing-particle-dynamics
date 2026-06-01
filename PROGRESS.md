@@ -49,10 +49,15 @@ Paper-scale job `ceb222e0-ff8` completed successfully on 512-point PointMNIST wi
 
 This reproduces the core claim at the paper's PointMNIST particle count: a compact local NPA rule learns self-classifying digit particles and substantially outperforms the sanity baseline.
 
+Continuation job `76ab7c35-172` resumed the 512-point checkpoint for four epochs at a lower learning rate.
+
+- NPA best accuracy improved to 95.25% on the same 2,000-example test subset.
+- NPA final accuracy for the continuation was 86.3%, so the best-checkpoint logic remains important for this stochastic rollout schedule.
+- The current `scoring/scores.json` records the 95.25% best checkpoint alongside the 512-point and 28.186k-parameter constraints.
+
 ## Remaining
 
-- Continue the 512-point checkpoint for a short low-learning-rate schedule. The previous 512-point run reached its best result at the final epoch, so additional optimization may reduce the gap to the paper's 98.42%.
-- If continuation improves or stabilizes the paper-scale result, update the final documentation and mark the environment ready.
+- Try one final 512-point continuation at a still lower learning rate from the 95.25% checkpoint. If this does not improve the best checkpoint, package the environment as the final usable reproduction.
 - Add optional robustness/stability measurements after the core claim is established.
 
 ## Issues

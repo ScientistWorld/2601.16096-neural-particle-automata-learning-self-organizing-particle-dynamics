@@ -60,6 +60,7 @@ def main() -> None:
     parser.add_argument("--weight-decay", type=float, default=0.1)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--resume", default=None, help="Optional checkpoint path to continue training from.")
+    parser.add_argument("--epoch-offset", type=int, default=0, help="Epoch number offset for resumed runs.")
     args = parser.parse_args()
 
     random.seed(args.seed)
@@ -94,6 +95,7 @@ def main() -> None:
         print(json.dumps({"resumed_from": args.resume, "previous_best": best_metrics}), flush=True)
 
     for epoch in range(1, args.epochs + 1):
+        reported_epoch = args.epoch_offset + epoch
         model.train()
         for points, labels in train_loader:
             points = points.to(device)
@@ -108,7 +110,7 @@ def main() -> None:
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
         acc, mse = evaluate(model, test_loader, steps=args.eval_steps, device=device)
-        row = {"epoch": epoch, "test_accuracy": acc, "test_l2_mse": mse}
+        row = {"epoch": reported_epoch, "test_accuracy": acc, "test_l2_mse": mse}
         history.append(row)
         print(json.dumps(row), flush=True)
         current = {
@@ -119,7 +121,7 @@ def main() -> None:
             "eval_steps": args.eval_steps,
             "train_examples": len(train_ds),
             "test_examples": len(test_ds),
-            "best_epoch": epoch,
+            "best_epoch": reported_epoch,
         }
         if best_metrics is None or acc > best_metrics["test_accuracy"]:
             best_metrics = current
