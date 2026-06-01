@@ -1,5 +1,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: method_runs
-notes: "Run a longer 128-point PointMNIST learning experiment with corrected NPA readout/particle consensus loss and a PointNet sanity baseline. Expect this to determine whether the current NPA training setup can move toward core_claim before scaling to 256/512 points."
+milestone: core_claim
+notes: "Scale the verified NPA PointMNIST reproduction from 128 to 256 particles with best-checkpoint metric saving, plus the same PointNet sanity baseline. If this holds, the next step is the paper's 512-point setting."
