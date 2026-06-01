@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim
-notes: "Longer corrected NPA run on 128-point PointMNIST: 5000 train / 1000 test, 12 epochs, paper-style rollout length and state pool with zero-state resets, plus baseline and prediction-based evaluation."
+notes: "Corrected 256-point PointMNIST run: 5000 train / 1000 test, 8 NPA epochs with paper-style rollout length, persistent state pool, zero-state resets, baseline, and prediction-based evaluation to test core_claim_plus coverage."

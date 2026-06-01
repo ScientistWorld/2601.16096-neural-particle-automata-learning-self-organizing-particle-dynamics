@@ -22,36 +22,36 @@ y = m(x, steps=2)
 print("npa_smoke_logits", tuple(y.shape), "params", sum(p.numel() for p in m.parameters()))
 PY
 
-rm -rf checkpoints/pointmnist_npa_128_corrected checkpoints/pointmnist_pointnet_128_corrected
+rm -rf checkpoints/pointmnist_npa_256_corrected checkpoints/pointmnist_pointnet_256_corrected
 
-python data/prepare_pointmnist.py --n-points 128 --max-train 5000 --max-test 1000 --seed 0
+python data/prepare_pointmnist.py --n-points 256 --max-train 5000 --max-test 1000 --seed 0
 
 python baseline/pointnet_baseline.py \
-  --n-points 128 \
+  --n-points 256 \
   --train-size 5000 \
   --test-size 1000 \
   --epochs 5 \
-  --out-dir checkpoints/pointmnist_pointnet_128_corrected
+  --out-dir checkpoints/pointmnist_pointnet_256_corrected
 
 python method/train_pointmnist.py \
-  --n-points 128 \
+  --n-points 256 \
   --train-size 5000 \
   --test-size 1000 \
-  --epochs 12 \
-  --batch-size 8 \
+  --epochs 8 \
+  --batch-size 6 \
   --steps-min 12 \
   --steps-max 24 \
   --eval-steps 24 \
   --pool-size 1024 \
   --reset-prob 0.25 \
-  --out-dir checkpoints/pointmnist_npa_128_corrected
+  --out-dir checkpoints/pointmnist_npa_256_corrected
 
 bash scripts/evaluate.sh \
-  --n-points 128 \
+  --n-points 256 \
   --test-size 1000 \
-  --npa-metrics checkpoints/pointmnist_npa_128_corrected/metrics.json \
-  --npa-predictions checkpoints/pointmnist_npa_128_corrected/predictions.npz \
-  --baseline-metrics checkpoints/pointmnist_pointnet_128_corrected/metrics.json \
-  --baseline-predictions checkpoints/pointmnist_pointnet_128_corrected/predictions.npz
+  --npa-metrics checkpoints/pointmnist_npa_256_corrected/metrics.json \
+  --npa-predictions checkpoints/pointmnist_npa_256_corrected/predictions.npz \
+  --baseline-metrics checkpoints/pointmnist_pointnet_256_corrected/metrics.json \
+  --baseline-predictions checkpoints/pointmnist_pointnet_256_corrected/predictions.npz
 
 python validate.py --compare

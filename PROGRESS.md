@@ -4,7 +4,7 @@
 
 The workspace is scoped to the PointMNIST experiment from "Neural Particle Automata: Learning Self-Organizing Particle Dynamics." The problem and evaluation briefings define the benchmark without method details, while the method briefing summarizes the paper's NPA PointMNIST approach.
 
-Current milestone after follow-up audit: `core_claim`. The inherited results support the paper's core PointMNIST claim, but code fidelity issues were found and fixed; corrected-method results are pending a submitted smoke job before restoring `core_claim_plus`.
+Current milestone after follow-up audit: `core_claim`. The inherited results support the paper's core PointMNIST claim, and the corrected implementation now reproduces the claim on a 128-point setting; an additional corrected 256-point run is pending before restoring `core_claim_plus`.
 
 Implemented components:
 
@@ -74,6 +74,15 @@ Local validation cannot execute PyTorch because the login environment does not h
 Follow-up audit found that the inherited implementation seeded hidden states with absolute coordinates, omitted the paper's persistent state pool, used hard state clipping instead of an overflow regularizer, and let evaluation copy metrics from JSON files. The current code removes coordinate seeding, adds state-pool training and overflow regularization, writes prediction artifacts, and makes `eval/` compute accuracy against held-out labels.
 
 Corrective smoke job `1dc18501-0f3` completed successfully with the fixed algorithm and prediction-based evaluator. It used only one epoch on 128-point/512-train/128-test data, reaching 17.19% NPA accuracy versus 14.84% baseline accuracy. This verifies the corrected method path but is not a core-claim result.
+
+Corrected learning job `f22075c2-1d7` completed successfully on 128-point PointMNIST with 5,000 training examples and 1,000 test examples.
+
+- Corrected NPA accuracy: 84.8%.
+- PointNet-style sanity baseline accuracy: 53.8%.
+- NPA parameter count: 28.186k.
+- Evaluation reads `predictions.npz` artifacts and recomputes accuracy against held-out labels.
+
+This restores the core claim on a reduced but non-trivial setting under the corrected implementation: the actual local SPH/NPA computation learns self-classifying particle digits and substantially outperforms the sanity baseline.
 
 ## Deviations from Paper
 

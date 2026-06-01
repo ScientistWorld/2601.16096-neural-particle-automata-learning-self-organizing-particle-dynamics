@@ -31,5 +31,10 @@
 - Corrective smoke job `1dc18501-0f3` completed successfully, verifying the fixed training and prediction-based evaluation path on a tiny 128-point run.
 - Added stochastic pool resets so training continues to expose the model to zero-state rollouts used at evaluation, then submitted a longer 128-point corrected learning job.
 
+### [2026-06-01 20:02] - core_claim
+- Corrected learning job `f22075c2-1d7` completed successfully on 128-point PointMNIST with 5,000 train and 1,000 test examples.
+- The fixed NPA reached 84.8% accuracy from prediction-based evaluation, compared with 53.8% for the PointNet-style sanity baseline, while preserving the 28.186k-parameter compact-model constraint.
+- Submitted a 256-point corrected run to test whether the result holds at an additional particle resolution before restoring `core_claim_plus`.
+
 ## Stop Justification
-- Completion pending corrected-method job results.
+- Completion pending the 256-point corrected-method job result.
