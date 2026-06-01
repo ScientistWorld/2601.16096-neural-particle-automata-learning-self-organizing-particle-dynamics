@@ -14,12 +14,18 @@ Implemented components:
 
 ## Results
 
-No reproduced scores have been generated yet. The paper reports 98.42% PointMNIST test accuracy as the target result. `scoring/reference.json` records that target plus constraint metrics for parameter count and point count.
+Smoke-test job `5a2bdc63-7c7` completed successfully. It ran a tiny 128-point, 512-train-example, one-epoch NPA job and wrote `scoring/scores.json`.
+
+- Smoke NPA accuracy: 19.53% on 128 held-out examples.
+- Smoke parameter count before the readout-head correction: 21.434k.
+- Paper target: 98.42% PointMNIST test accuracy with 512 points and about 21k + 7k parameters.
+
+This verifies that the actual NPA computation runs end to end, but the smoke result is not a core-claim result.
 
 ## Remaining
 
-- Run the scheduled smoke job to verify the container, data preparation, NPA training, and evaluation end to end.
-- If the smoke job succeeds, scale to 512-point PointMNIST and tune training until the method is clearly above simple baselines.
+- Run the longer 128-point learning job with the corrected classifier head and per-particle consensus loss, plus a PointNet-style baseline on the same cached split.
+- If it learns clearly above baseline, scale to 256 and then 512-point PointMNIST as budget allows.
 - Add optional robustness/stability measurements after the core claim is established.
 
 ## Issues
@@ -31,3 +37,5 @@ Local validation cannot execute PyTorch because the login environment does not h
 The implementation uses dense PyTorch pairwise SPH tensors instead of the paper's custom hash-grid CUDA kernels. This preserves the NPA/SPH computation but is a reduced-scale implementation for reproducibility in this benchmark environment.
 
 The first submitted job is a smoke test using 128 points and small train/test subsets. This is only to verify `method_runs`; it is not a core-claim result.
+
+After the smoke job, the NPA readout was changed from a single linear layer to a 16 -> 256 -> 10 MLP so the parameter count matches the paper's reported 21k + 7k split. Training loss now supervises every particle's readout against the one-hot label to better match the paper's consensus-classification behavior.

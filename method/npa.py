@@ -90,7 +90,11 @@ class NPAClassifier(nn.Module):
             nn.ReLU(inplace=True),
             nn.Linear(hidden, channels),
         )
-        self.readout = nn.Linear(channels, n_classes)
+        self.readout = nn.Sequential(
+            nn.Linear(channels, hidden),
+            nn.ReLU(inplace=True),
+            nn.Linear(hidden, n_classes),
+        )
         nn.init.zeros_(self.update[-1].weight)
         nn.init.zeros_(self.update[-1].bias)
 
@@ -119,10 +123,12 @@ class NPAClassifier(nn.Module):
             state = state.clamp(-8.0, 8.0)
         return state
 
-    def forward(self, points: torch.Tensor, steps: int, update_prob: float = 0.5) -> torch.Tensor:
+    def particle_logits(self, points: torch.Tensor, steps: int, update_prob: float = 0.5) -> torch.Tensor:
         state = self.rollout(points, steps=steps, update_prob=update_prob)
-        logits_per_particle = self.readout(state)
-        return logits_per_particle.mean(dim=1)
+        return self.readout(state)
+
+    def forward(self, points: torch.Tensor, steps: int, update_prob: float = 0.5) -> torch.Tensor:
+        return self.particle_logits(points, steps=steps, update_prob=update_prob).mean(dim=1)
 
 
 def count_parameters(module: nn.Module) -> int:
