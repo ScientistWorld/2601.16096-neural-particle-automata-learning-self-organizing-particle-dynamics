@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Final verification passed after method-agnostic doc cleanup and score-regeneration audit; workspace is ready with documented 2k-test-set limitation."
+notes: "Final audit passed: PointMNIST NPA reproduction is packaged at core_claim_plus with 95.3% held-out accuracy, artifact-based scoring, and validated scripts/docs."

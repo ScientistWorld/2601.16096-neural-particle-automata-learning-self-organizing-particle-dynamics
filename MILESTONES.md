@@ -43,5 +43,10 @@
 - Removed method-specific wording from strictly method-agnostic gym documents and regenerated `scoring/scores.json` from saved prediction artifacts so it includes the declared mean reciprocal rank metric.
 - `python validate.py --compare` passes after the final audit.
 
+### [2026-06-04 17:51] - core_claim_plus
+- Ran a final paper-summary cross-check with a parallel explorer agent: the paper reports PointMNIST NPA accuracy of 98.42%, but no quantitative baseline table, so the local `pointnet_small` entry remains a reproduced sanity baseline rather than a copied paper result.
+- Re-ran `python validate.py --compare`; all scoring and structure checks pass with NPA 95.3% held-out accuracy on the 512-point/2,000-example reproduction slice versus 61.8% for the sanity baseline.
+- Confirmed no further job is needed: the core PointMNIST method, method-independent evaluator, download/environment scripts, documentation, and final action state are packaged.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.
