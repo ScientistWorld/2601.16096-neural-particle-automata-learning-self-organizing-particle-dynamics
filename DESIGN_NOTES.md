@@ -11,15 +11,16 @@
 
 ## Changes made
 
-- Added class-score based metrics to both split evaluators:
-  - `negative_log_likelihood`
-  - `expected_calibration_error`
-- Added matching metric definitions to `scoring/reference.json` with modest constraint-style weights.
+- Replaced probability-calibration metrics with a class-score ranking metric:
+  - `mean_reciprocal_rank`
+- Added the matching metric definition to `scoring/reference.json` with a modest benefit-style weight.
 - The split evaluators now require each `predictions.npz` artifact to contain either `logits` or `probabilities` with shape `(n_examples, 10)`. Existing NPA and PointNet artifacts already include `logits`, so this keeps evaluation lightweight while making prediction-only shortcuts fail explicitly.
 
 ## Why this improves shortcut resistance
 
-The first-pass split already re-scored saved method artifacts and used complementary stratified train/test halves, which is appropriate for a lightweight final held-out pass. Its main weakness was that accuracy, balanced accuracy, and worst-class recall all depend only on hard labels. A future method could tune visible-slice hard predictions without producing meaningful class scores. NLL and ECE add a second view of the same scientific task: whether the submitted classifier assigns reliable class confidence, not just whether its top-1 label is right on the visible slice.
+The first-pass split already re-scored saved method artifacts and used complementary stratified train/test halves, which is appropriate for a lightweight final held-out pass. Its main weakness was that accuracy, balanced accuracy, and worst-class recall all depend only on hard labels. A future method could tune visible-slice hard predictions without producing meaningful class scores. Mean reciprocal rank adds a second view of the same scientific task: whether the submitted classifier ranks the true digit highly, not just whether its top-1 label is right on the visible slice.
+
+The first real run exposed that NLL/ECE were not valid for this reproduction. NPA readouts are trained as MSE-style class scores, while the baseline emits cross-entropy logits, so softmax calibration metrics mostly measured activation scale and loss formulation. Rank-based scoring keeps the anti-shortcut pressure on class scores without assuming calibrated probabilities.
 
 ## Runtime concerns for the next iteration
 

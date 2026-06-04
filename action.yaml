@@ -1,4 +1,4 @@
 action: submit
 gpus: 0
 test: false
-notes: "Run evaluate_train.sh and evaluate_test.sh against discovered final PointMNIST artifacts; populate split scores."
+notes: "Rerun split scoring after replacing invalid NLL/ECE calibration metrics with class-score MRR."
