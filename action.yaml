@@ -1,5 +1,5 @@
-action: submit
-gpus: 1
+action: done
+gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Fresh 512-point PointMNIST reproduction after packaging audit: train baseline and NPA into dedicated reproduce checkpoint dirs, regenerate MRR-bearing scores.json plus split scores, and run validate.py --compare."
+notes: "Final verification passed after method-agnostic doc cleanup and score-regeneration audit; workspace is ready with documented 2k-test-set limitation."

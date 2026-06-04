@@ -38,5 +38,10 @@
 - Packaging audit found that the main evaluator omitted the declared `mean_reciprocal_rank` metric and that `scripts/run.sh` only rescored existing ignored checkpoints.
 - Fixed the main evaluator to compute MRR from saved logits/probabilities and changed `scripts/run.sh` to run a fresh 512-point reproduction into dedicated checkpoint directories before scoring and validation.
 
+### [2026-06-04 17:49] - core_claim_plus
+- Completed final verification of folder structure, method/evaluation separation, download URL validity, scoring coverage, and train/test split artifacts.
+- Removed method-specific wording from strictly method-agnostic gym documents and regenerated `scoring/scores.json` from saved prediction artifacts so it includes the declared mean reciprocal rank metric.
+- `python validate.py --compare` passes after the final audit.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

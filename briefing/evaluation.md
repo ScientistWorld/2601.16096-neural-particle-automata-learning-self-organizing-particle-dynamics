@@ -9,7 +9,7 @@ Secondary metrics should measure whether the classifier reaches a stable global 
 - **Final accuracy:** accuracy at the final evaluation step.
 - **Mean per-step accuracy:** average accuracy over the final evaluation window, if multiple rollout steps are recorded.
 - **Prediction stability:** fraction of examples whose predicted class remains unchanged across the final evaluation window; higher is better.
-- **Consensus confidence:** agreement or concentration of per-point class predictions at the final step, when the submitted method exposes per-point logits; higher is better.
+- **Consensus confidence:** agreement or concentration among internal class predictions at the final step, when the submitted method exposes them; higher is better.
 - **Model size:** number of trainable parameters used for the PointMNIST classifier; lower is better for the compactness constraint.
 
 ## Baselines and Targets
@@ -20,7 +20,7 @@ Useful reference points are:
 
 - A simple point-set classifier trained on the same PointMNIST split, to establish that the dataset is non-trivial but learnable.
 - A random-label baseline, expected to be near 10% accuracy for ten classes.
-- The reproduced classifier, evaluated under the same preprocessing and final-step protocol as the paper.
+- Any submitted classifier, evaluated under the same preprocessing and final-step protocol.
 
 ## Evaluation Protocol
 
