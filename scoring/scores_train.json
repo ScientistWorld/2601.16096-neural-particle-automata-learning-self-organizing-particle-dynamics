@@ -30,8 +30,7 @@
           "update_prob_0_50_accuracy": 0.9689067201604814,
           "update_prob_0_25_accuracy": 0.9358074222668004,
           "update_prob_stability": 0.925777331995988,
-          "negative_log_likelihood": 1.7993389196896943,
-          "expected_calibration_error": 0.7858401410836096
+          "mean_reciprocal_rank": 0.9729856235372785
         },
         "pointnet_small": {
           "test_accuracy": 0.6238716148445336,
@@ -43,8 +42,7 @@
           "update_prob_0_50_accuracy": 0.0,
           "update_prob_0_25_accuracy": 0.0,
           "update_prob_stability": 0.0,
-          "negative_log_likelihood": 1.0260875041075492,
-          "expected_calibration_error": 0.06399579353458576
+          "mean_reciprocal_rank": 0.7676967410167008
         }
       }
     }
