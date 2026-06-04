@@ -26,5 +26,11 @@
 - The job trained fresh 128-point PointNet and NPA smoke outputs under `tmp/`, regenerated NPA robustness artifacts, and wrote both baseline-only and combined method/baseline smoke scores without stale artifact leakage.
 - Container validation passed for reference-only checks and for the final 512-point scored reproduction: NPA 95.3% held-out accuracy versus 61.8% PointNet-style sanity baseline, with parameter count, point count, class-balance, and update-probability robustness metrics.
 
+### [2026-06-04 17:36] - core_claim_plus
+- Completed the train/test split scoring pass over the final 512-point validation-selected artifacts.
+- The visible train half and held-out test half both score canonical `npa` and `pointnet_small` method keys with complete metric coverage and no null values.
+- Corrected an invalid probability-calibration metric discovered during the first split run: NPA emits MSE-style class scores, so the split evaluators now use class-score mean reciprocal rank instead of softmax NLL/ECE.
+- Final split results remain consistent with the core claim: NPA train/test accuracy is 95.49%/95.11% versus PointNet 62.39%/61.22%, with closely matched train/test MRR and the existing compact-model, point-count, and stochastic-update constraints.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.
