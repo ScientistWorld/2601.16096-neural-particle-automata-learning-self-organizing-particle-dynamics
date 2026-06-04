@@ -75,4 +75,4 @@
 - The selected checkpoint reached 96.4% validation accuracy at epoch 24, and `python validate.py --compare` passed in the compute container.
 
 ## Stop Justification
-- Stopping at `core_claim_plus`: the paper's actual SPH/NPA method is reproduced on the PointMNIST core claim at the paper's 512-particle setting and on an additional 256-particle setting, with validation-selected checkpoints and method-independent prediction-based evaluation.
+- Completed at milestone `core_claim_plus`.
