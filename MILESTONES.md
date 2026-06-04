@@ -4,15 +4,13 @@
 
 ## Progress Log
 
-### [2026-06-04 17:15] - core_claim_plus
-- Continuation audit reviewed `method/`, `eval/`, `baseline/`, scripts, scoring docs, and environment files.
-- Confirmed the implementation is the paper's local SPH/NPA PointMNIST algorithm rather than a surrogate, and that evaluation reads prediction artifacts without importing from `method/`.
-- Re-ran `python validate.py --compare`; all scoring and structure checks passed.
-
-### [2026-06-04 17:03] - core_claim_plus
-- Validated the packaged PointMNIST NPA reproduction with `python validate.py --compare`.
-- Scored a 512-particle validation-selected NPA checkpoint at 95.3% held-out accuracy versus a 61.8% PointNet-style sanity baseline.
-- Included constraint and behavior metrics: parameter count, particle count, test-example count, balanced accuracy, worst-class recall, and update-probability robustness.
+### [2026-06-04 17:08] - core_claim_plus
+- Re-read the paper's PointMNIST protocol and confirmed the benchmark target: 512 particles, epsilon 0.1, 16 state channels, width 256, L2 one-hot loss, stochastic local updates, and 98.42% paper-reported test accuracy.
+- Audited the existing workspace implementation and confirmed it implements the paper's SPH-based NPA computation for PointMNIST rather than a surrogate: local Poly6 smoothing, Spiky gradients, corrected SPH state gradients, density-gradient perception, shared iterative update MLP, stochastic masks, persistent state-pool training, and prediction artifacts.
+- Re-ran `python validate.py --compare`; scoring and structure checks passed, including method/eval separation and artifact-based evaluation.
+- Current scored artifact: 512-particle validation-selected NPA checkpoint at 95.3% held-out accuracy versus a 61.8% PointNet-style sanity baseline, with parameter count, point count, class-balance metrics, and update-probability robustness recorded.
+- Fixed the reusable script path so `scripts/method.sh` regenerates update-probability robustness artifacts and `scripts/run.sh` smoke-tests method and baseline training from fresh temporary outputs instead of relying only on ignored checkpoints.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+
+Not stopping in this turn; submitting a short smoke job to verify the refreshed script path in the compute container.

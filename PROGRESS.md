@@ -151,6 +151,8 @@ Audit follow-up job `2e3a7585-216` completed successfully after tightening the r
 - Update-probability robustness is now scored from method-produced artifacts: 96.85% accuracy at update probability 0.50, 93.65% accuracy at update probability 0.25, and 92.9% prediction stability across update probabilities.
 - `python validate.py --compare` passed in the compute container with the expanded scoring schema.
 
+Packaging audit on 2026-06-04 found that `scripts/run.sh` only validated existing ignored checkpoints and that `scripts/method.sh` did not regenerate robustness artifacts. The scripts now support redirected score outputs, regenerate robustness predictions through `method/evaluate_checkpoint.py`, and smoke-test a tiny fresh baseline/method path under `tmp/`. Local `bash -n`, `py_compile`, and `python validate.py --compare` all pass after these changes. A short GPU smoke job was submitted to verify the refreshed script path inside the compute container.
+
 ## Deviations from Paper
 
 The implementation uses dense PyTorch pairwise SPH tensors instead of the paper's custom hash-grid CUDA kernels. This preserves the NPA/SPH computation but is a reduced-scale implementation for reproducibility in this benchmark environment.

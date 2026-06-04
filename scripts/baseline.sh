@@ -22,6 +22,7 @@ TRAIN_SIZE="${TRAIN_SIZE:-10000}"
 TEST_SIZE="${TEST_SIZE:-2000}"
 EPOCHS="${EPOCHS:-5}"
 OUT_DIR="${OUT_DIR:-checkpoints/pointmnist_pointnet}"
+SCORE_OUT="${SCORE_OUT:-scoring/scores.json}"
 
 python data/prepare_pointmnist.py \
   --n-points "${N_POINTS}" \
@@ -40,4 +41,5 @@ bash scripts/evaluate.sh \
   --n-points "${N_POINTS}" \
   --test-size "${TEST_SIZE}" \
   --baseline-metrics "${OUT_DIR}/metrics.json" \
-  --baseline-predictions "${OUT_DIR}/predictions.npz"
+  --baseline-predictions "${OUT_DIR}/predictions.npz" \
+  --out "${SCORE_OUT}"

@@ -22,12 +22,16 @@ RESET_PROB="${RESET_PROB:-0.1}"
 OVERFLOW_WEIGHT="${OVERFLOW_WEIGHT:-0.001}"
 VALIDATION_SIZE="${VALIDATION_SIZE:-1000}"
 OUT_DIR="${OUT_DIR:-checkpoints/pointmnist_npa}"
+SCORE_OUT="${SCORE_OUT:-scoring/scores.json}"
+RUN_ROBUSTNESS="${RUN_ROBUSTNESS:-1}"
+UPDATE_PROBS="${UPDATE_PROBS:-1.0,0.5,0.25}"
 RESUME="${RESUME:-}"
 EPOCH_OFFSET="${EPOCH_OFFSET:-0}"
 RESUME_ARGS=()
 if [ -n "${RESUME}" ]; then
   RESUME_ARGS=(--resume "${RESUME}")
 fi
+ROBUSTNESS_ARGS=()
 
 python data/prepare_pointmnist.py \
   --n-points "${N_POINTS}" \
@@ -51,8 +55,24 @@ python method/train_pointmnist.py \
   --out-dir "${OUT_DIR}" \
   "${RESUME_ARGS[@]}"
 
+if [ "${RUN_ROBUSTNESS}" != "0" ]; then
+  python method/evaluate_checkpoint.py \
+    --checkpoint "${OUT_DIR}/model.pt" \
+    --out-dir "${OUT_DIR}" \
+    --n-points "${N_POINTS}" \
+    --test-size "${TEST_SIZE}" \
+    --batch-size "${BATCH_SIZE}" \
+    --steps 24 \
+    --update-probs "${UPDATE_PROBS}"
+  ROBUSTNESS_ARGS=(--npa-robustness "${OUT_DIR}/robustness_update_prob.npz")
+elif [ -f "${OUT_DIR}/robustness_update_prob.npz" ]; then
+  ROBUSTNESS_ARGS=(--npa-robustness "${OUT_DIR}/robustness_update_prob.npz")
+fi
+
 bash scripts/evaluate.sh \
   --n-points "${N_POINTS}" \
   --test-size "${TEST_SIZE}" \
   --npa-metrics "${OUT_DIR}/metrics.json" \
-  --npa-predictions "${OUT_DIR}/predictions.npz"
+  --npa-predictions "${OUT_DIR}/predictions.npz" \
+  "${ROBUSTNESS_ARGS[@]}" \
+  --out "${SCORE_OUT}"
