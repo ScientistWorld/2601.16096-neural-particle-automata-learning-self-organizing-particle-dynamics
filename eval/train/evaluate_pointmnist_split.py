@@ -127,12 +127,34 @@ def add_artifact(
     artifacts[name] = entry
 
 
+def canonical_method_name(path_name: str) -> str | None:
+    if "pointnet" in path_name:
+        return "pointnet_small"
+    if "npa" in path_name:
+        return "npa"
+    return None
+
+
+def artifact_priority(path_name: str) -> int:
+    # Prefer the clean validation-selected paper-scale artifact over older
+    # test-selected or smoke checkpoints when auto-discovering checkpoints.
+    if "valselected" in path_name:
+        return 30
+    if "corrected" in path_name:
+        return 20
+    return 10
+
+
 def discover_artifacts(checkpoints_dir: Path, n_points: int) -> dict[str, dict[str, str]]:
     artifacts: dict[str, dict[str, str]] = {}
+    priorities: dict[str, int] = {}
     if not checkpoints_dir.exists():
         return artifacts
     for path in sorted(checkpoints_dir.iterdir()):
         if not path.is_dir():
+            continue
+        method_name = canonical_method_name(path.name)
+        if method_name is None:
             continue
         metrics = path / "metrics.json"
         predictions = path / "predictions.npz"
@@ -149,7 +171,10 @@ def discover_artifacts(checkpoints_dir: Path, n_points: int) -> dict[str, dict[s
         entry = {"metrics": str(metrics), "predictions": str(predictions)}
         if robustness.exists():
             entry["robustness"] = str(robustness)
-        artifacts[path.name] = entry
+        priority = artifact_priority(path.name)
+        if method_name not in artifacts or priority >= priorities[method_name]:
+            artifacts[method_name] = entry
+            priorities[method_name] = priority
     return artifacts
 
 

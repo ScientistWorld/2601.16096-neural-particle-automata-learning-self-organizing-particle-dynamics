@@ -29,6 +29,14 @@ def load_labels(data_dir: Path, n_points: int, test_size: int | None) -> np.ndar
     return labels
 
 
+def class_recalls(labels: np.ndarray, predictions: np.ndarray) -> np.ndarray:
+    recalls = []
+    for label in np.unique(labels):
+        mask = labels == label
+        recalls.append(float((predictions[mask] == label).mean()))
+    return np.asarray(recalls, dtype=np.float64)
+
+
 def maybe_result(
     metrics_path: Path,
     predictions_path: Path,
@@ -44,9 +52,12 @@ def maybe_result(
         raise ValueError(
             f"{predictions_path} has {predictions.shape[0]} predictions but expected {labels.shape[0]}"
         )
+    recalls = class_recalls(labels, predictions)
     accuracy = float((predictions == labels).mean())
     result = {
         "test_accuracy": accuracy,
+        "balanced_accuracy": float(recalls.mean()),
+        "worst_class_recall": float(recalls.min()),
         "parameter_count_k": float(m["parameter_count"]) / 1000.0,
         "n_points": float(m.get("n_points", 512)),
         "test_examples": float(labels.shape[0]),

@@ -72,6 +72,8 @@ Final continuation job `3fd65cf5-2f3` resumed the corrected 512-point checkpoint
 
 Local validation cannot execute PyTorch because the login environment does not have `torch` installed. This is expected; dependencies are installed by `environment/setup.sh` in the compute container.
 
+Continuation audit on 2026-06-04 found one scoring-contract issue: auxiliary `scores_train.json` and `scores_test.json` used checkpoint directory names rather than canonical `reference.json` method names, and the main evaluator did not emit the declared class-balance metrics. The evaluators now canonicalize discovered artifacts to `npa` and `pointnet_small`, prefer the validation-selected NPA checkpoint during auto-discovery, and compute `balanced_accuracy` plus `worst_class_recall` directly from prediction artifacts.
+
 Continuation audit issue: the saved 93.3% corrected 512-point artifact was selected by test accuracy during training. This does not affect the method implementation or the independence of `eval/`, but it invalidates that artifact as the final scored result. The training script now holds out validation examples from the training split and selects checkpoints by validation accuracy; test predictions are written only for the validation-selected checkpoint.
 
 Clean validation-selected 512-point job `1324e88f-427` completed successfully.
