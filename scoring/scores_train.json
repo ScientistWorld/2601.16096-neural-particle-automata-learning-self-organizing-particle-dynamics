@@ -7,16 +7,12 @@
     "label_pool_examples": 2000.0
   },
   "_artifacts": {
-    "pointmnist_npa_512_corrected": {
-      "metrics": "/home/user/checkpoints/pointmnist_npa_512_corrected/metrics.json",
-      "predictions": "/home/user/checkpoints/pointmnist_npa_512_corrected/predictions.npz"
-    },
-    "pointmnist_npa_512_valselected": {
+    "npa": {
       "metrics": "/home/user/checkpoints/pointmnist_npa_512_valselected/metrics.json",
       "predictions": "/home/user/checkpoints/pointmnist_npa_512_valselected/predictions.npz",
       "robustness": "/home/user/checkpoints/pointmnist_npa_512_valselected/robustness_update_prob.npz"
     },
-    "pointmnist_pointnet_512_corrected": {
+    "pointnet_small": {
       "metrics": "/home/user/checkpoints/pointmnist_pointnet_512_corrected/metrics.json",
       "predictions": "/home/user/checkpoints/pointmnist_pointnet_512_corrected/predictions.npz"
     }
@@ -24,18 +20,7 @@
   "experiments": {
     "pointmnist_classification": {
       "results": {
-        "pointmnist_npa_512_corrected": {
-          "test_accuracy": 0.925777331995988,
-          "balanced_accuracy": 0.9237051892505246,
-          "worst_class_recall": 0.8247422680412371,
-          "parameter_count_k": 28.186,
-          "n_points": 512.0,
-          "test_examples": 997.0,
-          "update_prob_0_50_accuracy": 0.0,
-          "update_prob_0_25_accuracy": 0.0,
-          "update_prob_stability": 0.0
-        },
-        "pointmnist_npa_512_valselected": {
+        "npa": {
           "test_accuracy": 0.954864593781344,
           "balanced_accuracy": 0.9527669151854747,
           "worst_class_recall": 0.8764044943820225,
@@ -46,7 +31,7 @@
           "update_prob_0_25_accuracy": 0.9358074222668004,
           "update_prob_stability": 0.925777331995988
         },
-        "pointmnist_pointnet_512_corrected": {
+        "pointnet_small": {
           "test_accuracy": 0.6238716148445336,
           "balanced_accuracy": 0.6107502603941232,
           "worst_class_recall": 0.19791666666666666,

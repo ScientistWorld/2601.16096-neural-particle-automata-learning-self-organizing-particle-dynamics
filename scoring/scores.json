@@ -4,6 +4,8 @@
       "results": {
         "npa": {
           "test_accuracy": 0.953,
+          "balanced_accuracy": 0.9517661447181205,
+          "worst_class_recall": 0.9217877094972067,
           "parameter_count_k": 28.186,
           "n_points": 512.0,
           "test_examples": 2000.0,
@@ -13,6 +15,8 @@
         },
         "pointnet_small": {
           "test_accuracy": 0.618,
+          "balanced_accuracy": 0.6041580668010177,
+          "worst_class_recall": 0.18229166666666666,
           "parameter_count_k": 26.314,
           "n_points": 512.0,
           "test_examples": 2000.0
