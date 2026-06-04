@@ -4,7 +4,7 @@
 
 The workspace is scoped to the PointMNIST experiment from "Neural Particle Automata: Learning Self-Organizing Particle Dynamics." The problem and evaluation briefings define the benchmark without method details, while the method briefing summarizes the paper's NPA PointMNIST approach.
 
-Current milestone after continuation audit: `core_claim`. The implementation is the paper's SPH-based PointMNIST NPA, and the latest 512-point result is selected using a validation split from the training set rather than test accuracy.
+Current milestone after continuation audit: `core_claim_plus`. The implementation is the paper's SPH-based PointMNIST NPA, and the latest 512-point and 256-point results are selected using validation splits from the training set rather than test accuracy.
 
 Implemented components:
 
@@ -78,6 +78,15 @@ Clean validation-selected 512-point job `1324e88f-427` completed successfully.
 - Best validation accuracy: 90.2% at epoch 8.
 - Held-out test accuracy for that validation-selected checkpoint: 87.85%.
 - PointNet-style sanity baseline accuracy: 61.8%.
+- NPA parameter count: 28.186k.
+- `python validate.py --compare` passed in the compute container.
+
+Clean continuation job `64a8759a-cf6` completed successfully.
+
+- 512-point best validation accuracy: 94.4% at epoch 18.
+- 512-point held-out test accuracy for that validation-selected checkpoint: 91.9%.
+- 256-point auxiliary held-out test accuracy with validation selection: 76.6%.
+- PointNet-style sanity baseline accuracy at 512 points: 61.8%.
 - NPA parameter count: 28.186k.
 - `python validate.py --compare` passed in the compute container.
 

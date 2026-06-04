@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Progress Log
 
@@ -63,5 +63,11 @@
 - The result preserves the paper-scale 512-particle input and 28.186k-parameter compact-model constraint; `python validate.py --compare` passes.
 - Submitted one more job to continue the 512-point checkpoint and add a validation-selected 256-point auxiliary run before restoring `core_claim_plus`.
 
+### [2026-06-04 15:20] - core_claim_plus
+- Clean continuation job `64a8759a-cf6` completed successfully.
+- The validation-selected 512-point NPA improved to 91.9% held-out test accuracy, compared with 61.8% for the PointNet-style baseline, while preserving 512 particles and 28.186k parameters.
+- A clean auxiliary 256-point run reached 76.6% held-out test accuracy with validation-based checkpoint selection.
+- This restores `core_claim_plus`: the paper's actual SPH/NPA method supports the central PointMNIST claim at the paper point count and an additional particle resolution.
+
 ## Stop Justification
-- Continuing after audit; previous `core_claim_plus` score was test-selected and is being replaced.
+- Continuing after `core_claim_plus`; one more lower-learning-rate continuation is pending because validation accuracy was still improving.

@@ -4,5 +4,5 @@
 action: submit
 gpus: 1
 test: false
-milestone: core_claim
-notes: "Clean validation-selected 512-point run reached 87.85% test accuracy. Continue that checkpoint for 6 epochs using validation selection and train an additional clean 256-point setting, then re-score the 512-point artifact and validate."
+milestone: core_claim_plus
+notes: "Clean validation-selected 512-point NPA reached 91.9% test accuracy and clean 256-point auxiliary run reached 76.6%. Continue the 512-point checkpoint for 6 epochs at lr=1e-4 with validation-based selection, then re-score and validate."
