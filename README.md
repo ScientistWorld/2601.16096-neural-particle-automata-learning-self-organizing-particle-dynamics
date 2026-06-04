@@ -473,6 +473,38 @@ Do not compare methods trained or evaluated with different point counts, differe
 
 </details>
 
+### Iteration 4: gpt-5.5 (designer_stage_1)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 4m | **GPU**: 0.0h
+- **Jobs**: 20 total (19 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-04 17:08] - core_claim_plus
+- Re-read the paper's PointMNIST protocol and confirmed the benchmark target: 512 particles, epsilon 0.1, 16 state channels, width 256, L2 one-hot loss, stochastic local updates, and 98.42% paper-reported test accuracy.
+- Audited the existing workspace implementation and confirmed it implements the paper's SPH-based NPA computation for PointMNIST rather than a surrogate: local Poly6 smoothing, Spiky gradients, corrected SPH state gradients, density-gradient perception, shared iterative update MLP, stochastic masks, persistent state-pool training, and prediction artifacts.
+- Re-ran `python validate.py --compare`; scoring and structure checks passed, including method/eval separation and artifact-based evaluation.
+- Current scored artifact: 512-particle validation-selected NPA checkpoint at 95.3% held-out accuracy versus a 61.8% PointNet-style sanity baseline, with parameter count, point count, class-balance metrics, and update-probability robustness recorded.
+- Fixed the reusable script path so `scripts/method.sh` regenerates update-probability robustness artifacts and `scripts/run.sh` smoke-tests method and baseline training from fresh temporary outputs instead of relying only on ignored checkpoints.
+
+### [2026-06-04 17:14] - core_claim_plus
+- Verified the latest completed scheduler job `4cdf3442-e03` passed, but it ran before the fresh-output smoke script was committed.
+- Confirmed the committed `scripts/run.sh` now compiles the code, prepares a 128-point PointMNIST cache, trains fresh tiny baseline and NPA outputs under `tmp/`, regenerates robustness predictions, and validates scoring.
+- Local shell syntax checks, Python bytecode compilation, and `python validate.py --compare` pass; `scripts/evaluate.sh` requires the container Python because login Python lacks runtime packages such as `numpy`.
+
+### [2026-06-04 17:19] - core_claim_plus
+- Reviewed failed smoke job `29582a4a-c7d`: baseline training completed, but baseline-only evaluation accidentally loaded the default 512-point NPA predictions and failed against the 128-example smoke labels.
+- Fixed the evaluator/script interface so artifact paths can be explicitly disabled, `scripts/baseline.sh` scores baseline-only outputs without stale NPA defaults, and `scripts/method.sh` includes baseline artifacts only through an explicit `BASELINE_OUT_DIR`.
+- Updated `scripts/run.sh` and `scripts/reproduce.sh` to pass matching baseline artifacts when combined scoring is desired.
+
+### [2026-06-04 17:22] - core_claim_plus
+- Retry smoke job `497b9d83-e82` completed successfully in the compute container.
+- The job trained fresh 128-point PointNet and NPA smoke outputs under `tmp/`, regenerated NPA robustness artifacts, and wrote both baseline-only and combined method/baseline smoke scores without stale artifact leakage.
+- Container validation passed for reference-only checks and for the final 512-point scored reproduction: NPA 95.3% held-out accuracy versus 61.8% PointNet-style sanity baseline, with parameter count, point count, class-balance, and update-probability robustness metrics.
+
+</details>
+
 
 ---
 
