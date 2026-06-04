@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: true
 milestone: core_claim_plus
-notes: "Submit the current committed fresh-path smoke script: tiny 128-point baseline and NPA training from tmp outputs, robustness artifact regeneration via method/evaluate_checkpoint.py, syntax checks, and validation."
+notes: "Retry fresh-path smoke after fixing artifact selection: baseline-only evaluation disables stale NPA defaults, and method scoring uses the matching tmp baseline via BASELINE_OUT_DIR."

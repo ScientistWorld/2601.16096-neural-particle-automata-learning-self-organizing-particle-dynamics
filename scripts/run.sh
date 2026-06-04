@@ -40,6 +40,7 @@ BATCH_SIZE=8 \
 VALIDATION_SIZE=64 \
 POOL_SIZE=128 \
 OUT_DIR=tmp/run_smoke_npa \
+BASELINE_OUT_DIR=tmp/run_smoke_pointnet \
 SCORE_OUT=tmp/run_smoke_method_scores.json \
 RUN_ROBUSTNESS=1 \
 UPDATE_PROBS=1.0,0.5,0.25 \

@@ -40,6 +40,9 @@ python baseline/pointnet_baseline.py \
 bash scripts/evaluate.sh \
   --n-points "${N_POINTS}" \
   --test-size "${TEST_SIZE}" \
+  --npa-metrics "" \
+  --npa-predictions "" \
+  --npa-robustness "" \
   --baseline-metrics "${OUT_DIR}/metrics.json" \
   --baseline-predictions "${OUT_DIR}/predictions.npz" \
   --out "${SCORE_OUT}"

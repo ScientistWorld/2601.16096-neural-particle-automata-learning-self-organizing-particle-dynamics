@@ -155,6 +155,8 @@ Packaging audit on 2026-06-04 found that `scripts/run.sh` only validated existin
 
 Continuation audit on 2026-06-04 verified that the latest completed scheduler job `4cdf3442-e03` passed, but it ran before the fresh-output smoke `scripts/run.sh` was committed. The current committed smoke job is therefore being resubmitted to verify the reusable training/evaluation path inside the container from temporary outputs rather than only from existing ignored checkpoints.
 
+Fresh-path smoke job `29582a4a-c7d` failed after the baseline step. The baseline trained and wrote 128-example predictions, but `scripts/baseline.sh` called the evaluator without disabling the default 512-point NPA artifact, so evaluation rejected the mismatched prediction count. The evaluator now accepts explicit disabled artifact paths, baseline-only runs disable NPA inputs, and method runs include a baseline only when `BASELINE_OUT_DIR` points to matching artifacts. `scripts/run.sh` passes the smoke baseline directory to the smoke method step, and `scripts/reproduce.sh` passes the paper-scale baseline directory during method scoring.
+
 ## Deviations from Paper
 
 The implementation uses dense PyTorch pairwise SPH tensors instead of the paper's custom hash-grid CUDA kernels. This preserves the NPA/SPH computation but is a reduced-scale implementation for reproducibility in this benchmark environment.

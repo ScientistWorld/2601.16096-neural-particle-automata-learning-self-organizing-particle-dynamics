@@ -16,6 +16,11 @@
 - Confirmed the committed `scripts/run.sh` now compiles the code, prepares a 128-point PointMNIST cache, trains fresh tiny baseline and NPA outputs under `tmp/`, regenerates robustness predictions, and validates scoring.
 - Local shell syntax checks, Python bytecode compilation, and `python validate.py --compare` pass; `scripts/evaluate.sh` requires the container Python because login Python lacks runtime packages such as `numpy`.
 
+### [2026-06-04 17:19] - core_claim_plus
+- Reviewed failed smoke job `29582a4a-c7d`: baseline training completed, but baseline-only evaluation accidentally loaded the default 512-point NPA predictions and failed against the 128-example smoke labels.
+- Fixed the evaluator/script interface so artifact paths can be explicitly disabled, `scripts/baseline.sh` scores baseline-only outputs without stale NPA defaults, and `scripts/method.sh` includes baseline artifacts only through an explicit `BASELINE_OUT_DIR`.
+- Updated `scripts/run.sh` and `scripts/reproduce.sh` to pass matching baseline artifacts when combined scoring is desired.
+
 ## Stop Justification
 
-Not stopping in this turn; submitting a short smoke job to verify the refreshed script path in the compute container.
+Not stopping in this turn; resubmitting the short smoke job after fixing baseline-only and combined scoring artifact selection.

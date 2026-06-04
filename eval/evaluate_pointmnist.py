@@ -37,12 +37,23 @@ def class_recalls(labels: np.ndarray, predictions: np.ndarray) -> np.ndarray:
     return np.asarray(recalls, dtype=np.float64)
 
 
+def optional_path(value: str | None) -> Path | None:
+    if value is None:
+        return None
+    normalized = value.strip().lower()
+    if normalized in {"", "none", "null", "-"}:
+        return None
+    return Path(value)
+
+
 def maybe_result(
-    metrics_path: Path,
-    predictions_path: Path,
+    metrics_path: Path | None,
+    predictions_path: Path | None,
     labels: np.ndarray,
     robustness_path: Path | None = None,
 ) -> dict | None:
+    if metrics_path is None or predictions_path is None:
+        return None
     if not metrics_path.exists() or not predictions_path.exists():
         return None
     m = load_metrics(metrics_path)
@@ -101,10 +112,15 @@ def main() -> None:
 
     labels = load_labels(Path(args.data_dir), args.n_points, args.test_size)
     results = {}
-    npa = maybe_result(Path(args.npa_metrics), Path(args.npa_predictions), labels, Path(args.npa_robustness))
+    npa = maybe_result(
+        optional_path(args.npa_metrics),
+        optional_path(args.npa_predictions),
+        labels,
+        optional_path(args.npa_robustness),
+    )
     if npa:
         results["npa"] = npa
-    pointnet = maybe_result(Path(args.baseline_metrics), Path(args.baseline_predictions), labels)
+    pointnet = maybe_result(optional_path(args.baseline_metrics), optional_path(args.baseline_predictions), labels)
     if pointnet:
         results["pointnet_small"] = pointnet
 

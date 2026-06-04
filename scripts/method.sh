@@ -23,6 +23,7 @@ OVERFLOW_WEIGHT="${OVERFLOW_WEIGHT:-0.001}"
 VALIDATION_SIZE="${VALIDATION_SIZE:-1000}"
 OUT_DIR="${OUT_DIR:-checkpoints/pointmnist_npa}"
 SCORE_OUT="${SCORE_OUT:-scoring/scores.json}"
+BASELINE_OUT_DIR="${BASELINE_OUT_DIR:-}"
 RUN_ROBUSTNESS="${RUN_ROBUSTNESS:-1}"
 UPDATE_PROBS="${UPDATE_PROBS:-1.0,0.5,0.25}"
 RESUME="${RESUME:-}"
@@ -32,6 +33,13 @@ if [ -n "${RESUME}" ]; then
   RESUME_ARGS=(--resume "${RESUME}")
 fi
 ROBUSTNESS_ARGS=()
+BASELINE_ARGS=(--baseline-metrics "" --baseline-predictions "")
+if [ -n "${BASELINE_OUT_DIR}" ]; then
+  BASELINE_ARGS=(
+    --baseline-metrics "${BASELINE_OUT_DIR}/metrics.json"
+    --baseline-predictions "${BASELINE_OUT_DIR}/predictions.npz"
+  )
+fi
 
 python data/prepare_pointmnist.py \
   --n-points "${N_POINTS}" \
@@ -75,4 +83,5 @@ bash scripts/evaluate.sh \
   --npa-metrics "${OUT_DIR}/metrics.json" \
   --npa-predictions "${OUT_DIR}/predictions.npz" \
   "${ROBUSTNESS_ARGS[@]}" \
+  "${BASELINE_ARGS[@]}" \
   --out "${SCORE_OUT}"
