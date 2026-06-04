@@ -16,6 +16,18 @@
         "n_points": {
           "higher_is_better": false,
           "coefficient": -0.05
+        },
+        "update_prob_0_50_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "update_prob_0_25_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.2
+        },
+        "update_prob_stability": {
+          "higher_is_better": true,
+          "coefficient": 0.1
         }
       },
       "results": {

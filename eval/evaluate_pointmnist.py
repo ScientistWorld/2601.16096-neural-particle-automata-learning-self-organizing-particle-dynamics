@@ -29,7 +29,12 @@ def load_labels(data_dir: Path, n_points: int, test_size: int | None) -> np.ndar
     return labels
 
 
-def maybe_result(metrics_path: Path, predictions_path: Path, labels: np.ndarray) -> dict | None:
+def maybe_result(
+    metrics_path: Path,
+    predictions_path: Path,
+    labels: np.ndarray,
+    robustness_path: Path | None = None,
+) -> dict | None:
     if not metrics_path.exists() or not predictions_path.exists():
         return None
     m = load_metrics(metrics_path)
@@ -40,17 +45,40 @@ def maybe_result(metrics_path: Path, predictions_path: Path, labels: np.ndarray)
             f"{predictions_path} has {predictions.shape[0]} predictions but expected {labels.shape[0]}"
         )
     accuracy = float((predictions == labels).mean())
-    return {
+    result = {
         "test_accuracy": accuracy,
         "parameter_count_k": float(m["parameter_count"]) / 1000.0,
         "n_points": float(m.get("n_points", 512)),
     }
+    if robustness_path is not None and robustness_path.exists():
+        with np.load(robustness_path) as robust:
+            reference = robust["predictions_p100"].astype(np.int64)
+            if reference.shape[0] != labels.shape[0]:
+                raise ValueError(
+                    f"{robustness_path} has {reference.shape[0]} p=1 predictions but expected {labels.shape[0]}"
+                )
+            agreements = []
+            for tag, metric_name in [
+                ("p050", "update_prob_0_50_accuracy"),
+                ("p025", "update_prob_0_25_accuracy"),
+            ]:
+                key = f"predictions_{tag}"
+                if key in robust:
+                    pred = robust[key].astype(np.int64)
+                    if pred.shape[0] != labels.shape[0]:
+                        raise ValueError(f"{robustness_path}:{key} has {pred.shape[0]} predictions")
+                    result[metric_name] = float((pred == labels).mean())
+                    agreements.append(pred == reference)
+            if agreements:
+                result["update_prob_stability"] = float(np.stack(agreements, axis=0).all(axis=0).mean())
+    return result
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--npa-metrics", default="checkpoints/pointmnist_npa_512_valselected/metrics.json")
     parser.add_argument("--npa-predictions", default="checkpoints/pointmnist_npa_512_valselected/predictions.npz")
+    parser.add_argument("--npa-robustness", default="checkpoints/pointmnist_npa_512_valselected/robustness_update_prob.npz")
     parser.add_argument("--baseline-metrics", default="checkpoints/pointmnist_pointnet_512_corrected/metrics.json")
     parser.add_argument("--baseline-predictions", default="checkpoints/pointmnist_pointnet_512_corrected/predictions.npz")
     parser.add_argument("--data-dir", default="data/pointmnist")
@@ -61,7 +89,7 @@ def main() -> None:
 
     labels = load_labels(Path(args.data_dir), args.n_points, args.test_size)
     results = {}
-    npa = maybe_result(Path(args.npa_metrics), Path(args.npa_predictions), labels)
+    npa = maybe_result(Path(args.npa_metrics), Path(args.npa_predictions), labels, Path(args.npa_robustness))
     if npa:
         results["npa"] = npa
     pointnet = maybe_result(Path(args.baseline_metrics), Path(args.baseline_predictions), labels)

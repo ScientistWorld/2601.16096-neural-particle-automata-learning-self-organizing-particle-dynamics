@@ -116,7 +116,7 @@ class NPAClassifier(nn.Module):
         for _ in range(steps):
             perception = sph_perception(points, state, self.eps)
             delta = self.update(perception)
-            if train_mode and update_prob < 1.0:
+            if update_prob < 1.0:
                 mask = (torch.rand(points.shape[:2], device=points.device) < update_prob).to(points.dtype)
                 delta = delta * mask[..., None]
             delta_norm = delta_norm + delta.pow(2).mean()
