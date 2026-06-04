@@ -70,7 +70,7 @@ Final continuation job `3fd65cf5-2f3` resumed the corrected 512-point checkpoint
 
 ## Issues
 
-Local validation cannot execute PyTorch because the login environment does not have `torch` installed. This is expected; dependencies are installed by `environment/setup.sh` in the compute container.
+Local validation cannot execute the full evaluator because the login environment does not have runtime packages such as `numpy` and `torch` installed. This is expected; dependencies are installed by `environment/setup.sh` in the compute container.
 
 Continuation audit on 2026-06-04 re-read the method, evaluation, baseline, scripts, scoring documents, and environment setup. The implementation remains a recognizable SPH-based Neural Particle Automata reproduction for PointMNIST, not a surrogate model. The evaluator remains method-independent and prediction-artifact based. `python validate.py --compare` passed on the login node; `bash scripts/evaluate.sh` still requires the container Python environment because the login Python lacks `numpy`, matching the dependency note above.
 
@@ -152,6 +152,8 @@ Audit follow-up job `2e3a7585-216` completed successfully after tightening the r
 - `python validate.py --compare` passed in the compute container with the expanded scoring schema.
 
 Packaging audit on 2026-06-04 found that `scripts/run.sh` only validated existing ignored checkpoints and that `scripts/method.sh` did not regenerate robustness artifacts. The scripts now support redirected score outputs, regenerate robustness predictions through `method/evaluate_checkpoint.py`, and smoke-test a tiny fresh baseline/method path under `tmp/`. Local `bash -n`, `py_compile`, and `python validate.py --compare` all pass after these changes. A short GPU smoke job was submitted to verify the refreshed script path inside the compute container.
+
+Continuation audit on 2026-06-04 verified that the latest completed scheduler job `4cdf3442-e03` passed, but it ran before the fresh-output smoke `scripts/run.sh` was committed. The current committed smoke job is therefore being resubmitted to verify the reusable training/evaluation path inside the container from temporary outputs rather than only from existing ignored checkpoints.
 
 ## Deviations from Paper
 

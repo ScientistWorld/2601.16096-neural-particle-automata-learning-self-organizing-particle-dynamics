@@ -11,6 +11,11 @@
 - Current scored artifact: 512-particle validation-selected NPA checkpoint at 95.3% held-out accuracy versus a 61.8% PointNet-style sanity baseline, with parameter count, point count, class-balance metrics, and update-probability robustness recorded.
 - Fixed the reusable script path so `scripts/method.sh` regenerates update-probability robustness artifacts and `scripts/run.sh` smoke-tests method and baseline training from fresh temporary outputs instead of relying only on ignored checkpoints.
 
+### [2026-06-04 17:14] - core_claim_plus
+- Verified the latest completed scheduler job `4cdf3442-e03` passed, but it ran before the fresh-output smoke script was committed.
+- Confirmed the committed `scripts/run.sh` now compiles the code, prepares a 128-point PointMNIST cache, trains fresh tiny baseline and NPA outputs under `tmp/`, regenerates robustness predictions, and validates scoring.
+- Local shell syntax checks, Python bytecode compilation, and `python validate.py --compare` pass; `scripts/evaluate.sh` requires the container Python because login Python lacks runtime packages such as `numpy`.
+
 ## Stop Justification
 
 Not stopping in this turn; submitting a short smoke job to verify the refreshed script path in the compute container.
