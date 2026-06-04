@@ -27,5 +27,4 @@
 - Container validation passed for reference-only checks and for the final 512-point scored reproduction: NPA 95.3% held-out accuracy versus 61.8% PointNet-style sanity baseline, with parameter count, point count, class-balance, and update-probability robustness metrics.
 
 ## Stop Justification
-
-Stopping at `core_claim_plus`: the core PointMNIST claim is reproduced at the paper's 512-particle setting and the reusable scripts have now been verified from fresh temporary outputs in the compute container. Broader task families from the paper remain future work.
+- Completed at milestone `core_claim_plus`.
