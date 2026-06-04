@@ -1,8 +1,9 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
+# This iteration writes files only — do NOT submit compute jobs.
+# Once you set action to 'done', STOP immediately.
+# Do NOT sleep, poll, or wait. The system reads this file
+# only after your turn ends.
+action: pending
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Job 2e3a7585-216 passed. The 512-point validation-selected NPA checkpoint scores 95.3% held-out accuracy versus a 61.8% PointNet-style sanity baseline, with update-probability robustness artifacts scoring 96.85% at p=0.50, 93.65% at p=0.25, and 92.9% stability. validate.py --compare passes."
+notes: ""
