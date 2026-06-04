@@ -4,7 +4,7 @@
 
 The workspace is scoped to the PointMNIST experiment from "Neural Particle Automata: Learning Self-Organizing Particle Dynamics." The problem and evaluation briefings define the benchmark without method details, while the method briefing summarizes the paper's NPA PointMNIST approach.
 
-Current milestone after continuation audit: `core_claim_plus`. The implementation is the paper's SPH-based PointMNIST NPA, and the latest 512-point and 256-point results are selected using validation splits from the training set rather than test accuracy.
+Current milestone: `core_claim`. The implementation is the paper's SPH-based PointMNIST NPA, and the final 512-point result is selected using a validation split from the training set rather than test accuracy.
 
 Implemented components:
 
@@ -65,7 +65,7 @@ Final continuation job `3fd65cf5-2f3` resumed the corrected 512-point checkpoint
 
 ## Remaining
 
-- The reusable environment is packaged for the PointMNIST core claim. The final clean validation-selected score is 95.3% versus the paper's 98.42% PointMNIST result. Broader reproduction of the paper's other task families, such as shape morphogenesis and texture generation, remains future work.
+- The reusable environment is packaged for the PointMNIST core claim. The final clean validation-selected score is 95.3% versus the paper's 98.42% PointMNIST result. Broader reproduction of the paper's other task families, such as shape morphogenesis, texture generation, regeneration, and discretization robustness, remains future work.
 
 ## Issues
 

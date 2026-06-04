@@ -5,12 +5,17 @@
         "npa": {
           "test_accuracy": 0.953,
           "parameter_count_k": 28.186,
-          "n_points": 512.0
+          "n_points": 512.0,
+          "test_examples": 2000.0,
+          "update_prob_0_50_accuracy": 0.9685,
+          "update_prob_0_25_accuracy": 0.9365,
+          "update_prob_stability": 0.929
         },
         "pointnet_small": {
           "test_accuracy": 0.618,
           "parameter_count_k": 26.314,
-          "n_points": 512.0
+          "n_points": 512.0,
+          "test_examples": 2000.0
         }
       }
     }
