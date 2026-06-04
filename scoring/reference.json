@@ -9,6 +9,16 @@
           "higher_is_better": true,
           "coefficient": 1.0
         },
+        "balanced_accuracy": {
+          "higher_is_better": true,
+          "coefficient": 0.25,
+          "description": "Unweighted mean of per-digit recall, which catches methods that improve overall accuracy by ignoring harder digit classes."
+        },
+        "worst_class_recall": {
+          "higher_is_better": true,
+          "coefficient": 0.15,
+          "description": "Minimum per-digit recall on the evaluated slice, which exposes class-specific failures hidden by aggregate accuracy."
+        },
         "parameter_count_k": {
           "higher_is_better": false,
           "coefficient": -0.15

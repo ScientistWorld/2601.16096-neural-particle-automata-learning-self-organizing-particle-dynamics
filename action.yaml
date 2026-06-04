@@ -2,8 +2,8 @@
 # Once you set action to 'done', STOP immediately.
 # Do NOT sleep, poll, or wait. The system reads this file
 # only after your turn ends.
-action: pending
+action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: ""
+notes: "Stratified complementary 50/50 PointMNIST prediction-artifact split; train/test both score accuracy, balanced accuracy, worst-class recall, size constraints, and update-prob robustness when present; scripts written, scores produced later."
