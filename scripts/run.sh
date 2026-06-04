@@ -13,6 +13,20 @@ set -e
 
 cd /home/user
 
+python data/prepare_pointmnist.py --n-points 128 --max-train 512 --max-test 128 --seed 0
+python method/train_pointmnist.py \
+  --n-points 128 \
+  --train-size 512 \
+  --test-size 128 \
+  --epochs 1 \
+  --batch-size 8 \
+  --steps-min 2 \
+  --steps-max 3 \
+  --eval-steps 3 \
+  --pool-size 64 \
+  --validation-size 64 \
+  --out-dir checkpoints/pointmnist_npa_audit_smoke
+
 python data/prepare_pointmnist.py --n-points 512 --max-train 10000 --max-test 2000 --seed 0
 
 python method/evaluate_checkpoint.py \
