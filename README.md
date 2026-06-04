@@ -421,12 +421,32 @@ Do not compare methods trained or evaluated with different point counts, differe
 
 </details>
 
+### Iteration 2: gpt-5.5
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 3m | **GPU**: 0.0h
+- **Jobs**: 18 total (18 completed, 0 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-04 17:15] - core_claim_plus
+- Continuation audit reviewed `method/`, `eval/`, `baseline/`, scripts, scoring docs, and environment files.
+- Confirmed the implementation is the paper's local SPH/NPA PointMNIST algorithm rather than a surrogate, and that evaluation reads prediction artifacts without importing from `method/`.
+- Re-ran `python validate.py --compare`; all scoring and structure checks passed.
+
+### [2026-06-04 17:03] - core_claim_plus
+- Validated the packaged PointMNIST NPA reproduction with `python validate.py --compare`.
+- Scored a 512-particle validation-selected NPA checkpoint at 95.3% held-out accuracy versus a 61.8% PointNet-style sanity baseline.
+- Included constraint and behavior metrics: parameter count, particle count, test-example count, balanced accuracy, worst-class recall, and update-probability robustness.
+
+</details>
+
 
 ---
 
 # Reproduction Milestones
 
-**Current: core_claim**
+**Current: core_claim_plus**
 
 ## Stop Justification
-- Completed at milestone `core_claim`.
+- Completed at milestone `core_claim_plus`.
