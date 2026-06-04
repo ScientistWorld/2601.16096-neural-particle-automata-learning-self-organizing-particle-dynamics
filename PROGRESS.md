@@ -4,7 +4,7 @@
 
 The workspace is scoped to the PointMNIST experiment from "Neural Particle Automata: Learning Self-Organizing Particle Dynamics." The problem and evaluation briefings define the benchmark without method details, while the method briefing summarizes the paper's NPA PointMNIST approach.
 
-Current milestone after continuation audit: `core_claim`. The implementation is the paper's SPH-based PointMNIST NPA, but the previous 512-point checkpoint was selected using test-set accuracy. Training now uses a validation split from the training set for checkpoint selection, and a fresh clean 512-point job is pending.
+Current milestone after continuation audit: `core_claim`. The implementation is the paper's SPH-based PointMNIST NPA, and the latest 512-point result is selected using a validation split from the training set rather than test accuracy.
 
 Implemented components:
 
@@ -71,7 +71,15 @@ Final continuation job `3fd65cf5-2f3` resumed the corrected 512-point checkpoint
 
 Local validation cannot execute PyTorch because the login environment does not have `torch` installed. This is expected; dependencies are installed by `environment/setup.sh` in the compute container.
 
-Continuation audit issue: the saved 93.3% corrected 512-point artifact was selected by test accuracy during training. This does not affect the method implementation or the independence of `eval/`, but it invalidates that artifact as the final scored result. The training script now holds out validation examples from the training split and selects checkpoints by validation accuracy; test predictions are written only for the validation-selected checkpoint. A replacement job has been submitted.
+Continuation audit issue: the saved 93.3% corrected 512-point artifact was selected by test accuracy during training. This does not affect the method implementation or the independence of `eval/`, but it invalidates that artifact as the final scored result. The training script now holds out validation examples from the training split and selects checkpoints by validation accuracy; test predictions are written only for the validation-selected checkpoint.
+
+Clean validation-selected 512-point job `1324e88f-427` completed successfully.
+
+- Best validation accuracy: 90.2% at epoch 8.
+- Held-out test accuracy for that validation-selected checkpoint: 87.85%.
+- PointNet-style sanity baseline accuracy: 61.8%.
+- NPA parameter count: 28.186k.
+- `python validate.py --compare` passed in the compute container.
 
 Follow-up audit found that the inherited implementation seeded hidden states with absolute coordinates, omitted the paper's persistent state pool, used hard state clipping instead of an overflow regularizer, and let evaluation copy metrics from JSON files. The current code removes coordinate seeding, adds state-pool training and overflow regularization, writes prediction artifacts, and makes `eval/` compute accuracy against held-out labels.
 

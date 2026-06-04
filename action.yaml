@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim
-notes: "Audit found prior 512-point checkpoint was selected on test accuracy. This job retrains 512-point NPA from scratch with a 1000-example validation split from training data, scores the validation-selected checkpoint on the held-out test subset, and reruns validate.py --compare."
+notes: "Clean validation-selected 512-point run reached 87.85% test accuracy. Continue that checkpoint for 6 epochs using validation selection and train an additional clean 256-point setting, then re-score the 512-point artifact and validate."

@@ -49,8 +49,8 @@ def maybe_result(metrics_path: Path, predictions_path: Path, labels: np.ndarray)
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--npa-metrics", default="checkpoints/pointmnist_npa_512_corrected/metrics.json")
-    parser.add_argument("--npa-predictions", default="checkpoints/pointmnist_npa_512_corrected/predictions.npz")
+    parser.add_argument("--npa-metrics", default="checkpoints/pointmnist_npa_512_valselected/metrics.json")
+    parser.add_argument("--npa-predictions", default="checkpoints/pointmnist_npa_512_valselected/predictions.npz")
     parser.add_argument("--baseline-metrics", default="checkpoints/pointmnist_pointnet_512_corrected/metrics.json")
     parser.add_argument("--baseline-predictions", default="checkpoints/pointmnist_pointnet_512_corrected/predictions.npz")
     parser.add_argument("--data-dir", default="data/pointmnist")

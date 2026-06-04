@@ -57,5 +57,11 @@
 - Updated orchestration scripts so standalone evaluation uses packaged artifacts, method/baseline scripts evaluate explicit output directories, and `scripts/reproduce.sh` no longer tries to download data on compute nodes.
 - Submitted a fresh 512-point validation-selected training run; `core_claim_plus` will be restored only after clean job results are available.
 
+### [2026-06-04 15:00] - core_claim
+- Fresh validation-selected 512-point job `1324e88f-427` completed successfully.
+- The NPA checkpoint selected by training-validation accuracy reached 87.85% on the held-out test subset, compared with 61.8% for the PointNet-style sanity baseline.
+- The result preserves the paper-scale 512-particle input and 28.186k-parameter compact-model constraint; `python validate.py --compare` passes.
+- Submitted one more job to continue the 512-point checkpoint and add a validation-selected 256-point auxiliary run before restoring `core_claim_plus`.
+
 ## Stop Justification
 - Continuing after audit; previous `core_claim_plus` score was test-selected and is being replaced.
