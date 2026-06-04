@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -127,12 +128,23 @@ def add_artifact(
     artifacts[name] = entry
 
 
-def canonical_method_name(path_name: str) -> str | None:
-    if "pointnet" in path_name:
-        return "pointnet_small"
-    if "npa" in path_name:
+def slugify_method_name(value: str) -> str:
+    slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", value.strip()).strip("._-").lower()
+    return slug or "method"
+
+
+def canonical_method_name(path_name: str, metadata: dict[str, Any]) -> str:
+    declared = metadata.get("method_name") or metadata.get("method") or metadata.get("name")
+    if isinstance(declared, str) and declared.strip():
+        return slugify_method_name(declared)
+
+    # Preserve the original reproduction's reference method keys while still
+    # allowing future checkpoint directories to appear under their own names.
+    if re.fullmatch(r"pointmnist_npa(?:_(?:128|256|512))?(?:_(?:valselected|corrected))?", path_name):
         return "npa"
-    return None
+    if re.fullmatch(r"pointmnist_pointnet(?:_(?:128|256|512))?(?:_corrected)?", path_name):
+        return "pointnet_small"
+    return slugify_method_name(path_name)
 
 
 def artifact_priority(path_name: str) -> int:
@@ -153,9 +165,6 @@ def discover_artifacts(checkpoints_dir: Path, n_points: int) -> dict[str, dict[s
     for path in sorted(checkpoints_dir.iterdir()):
         if not path.is_dir():
             continue
-        method_name = canonical_method_name(path.name)
-        if method_name is None:
-            continue
         metrics = path / "metrics.json"
         predictions = path / "predictions.npz"
         if not metrics.exists() or not predictions.exists():
@@ -167,6 +176,7 @@ def discover_artifacts(checkpoints_dir: Path, n_points: int) -> dict[str, dict[s
         artifact_points = int(metadata.get("n_points", n_points))
         if artifact_points != n_points:
             continue
+        method_name = canonical_method_name(path.name, metadata)
         robustness = path / "robustness_update_prob.npz"
         entry = {"metrics": str(metrics), "predictions": str(predictions)}
         if robustness.exists():

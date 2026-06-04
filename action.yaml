@@ -1,8 +1,9 @@
-# IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
-# Do NOT sleep, poll, or wait for jobs. The system reads this file
-# only after your turn ends. Sleeping blocks the entire pipeline.
+# This iteration writes files only — do NOT submit compute jobs.
+# Once you set action to 'done', STOP immediately.
+# Do NOT sleep, poll, or wait. The system reads this file
+# only after your turn ends.
 action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Core PointMNIST NPA claim reproduced at 512 particles with 95.3% held-out accuracy versus 61.8% PointNet-style baseline; fresh-output script path verified by successful smoke job 497b9d83-e82."
+notes: "Stratified complementary-half PointMNIST test-pool split; 9 train metrics and 9 test metrics; generic checkpoint enumeration plus train-key-matched held-out scoring scripts written, scores produced later."
