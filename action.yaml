@@ -6,4 +6,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Stratified complementary-half PointMNIST test-pool split; 9 train metrics and 9 test metrics; generic checkpoint enumeration plus train-key-matched held-out scoring scripts written, scores produced later."
+notes: "Improvements: added train/test NLL and ECE from submitted class scores; documented residual artifact-spoofing and metadata-trust risks. Notes: shell syntax passed; no train/test score stubs present."

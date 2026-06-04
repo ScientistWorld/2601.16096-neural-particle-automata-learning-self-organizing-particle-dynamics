@@ -20,6 +20,16 @@
           "coefficient": 0.15,
           "description": "Minimum per-digit recall on the evaluated slice, which exposes class-specific failures hidden by aggregate accuracy."
         },
+        "negative_log_likelihood": {
+          "higher_is_better": false,
+          "coefficient": -0.2,
+          "description": "Mean log loss from submitted class scores, penalizing confidently wrong predictions that accuracy alone hides."
+        },
+        "expected_calibration_error": {
+          "higher_is_better": false,
+          "coefficient": -0.1,
+          "description": "Ten-bin confidence calibration error from submitted class scores, catching methods that overfit labels without reliable uncertainty."
+        },
         "parameter_count_k": {
           "higher_is_better": false,
           "coefficient": -0.15,

@@ -59,6 +59,47 @@ def class_recalls(labels: np.ndarray, predictions: np.ndarray) -> np.ndarray:
     return np.asarray(recalls, dtype=np.float64)
 
 
+def class_probabilities(pred_data: np.lib.npyio.NpzFile, n_examples: int) -> np.ndarray:
+    if "probabilities" in pred_data:
+        probs = pred_data["probabilities"].astype(np.float64)[:n_examples]
+    elif "logits" in pred_data:
+        logits = pred_data["logits"].astype(np.float64)[:n_examples]
+        logits = logits - logits.max(axis=1, keepdims=True)
+        exp_logits = np.exp(logits)
+        probs = exp_logits / exp_logits.sum(axis=1, keepdims=True)
+    else:
+        raise ValueError("prediction artifact must include logits or probabilities for calibration metrics")
+
+    if probs.shape != (n_examples, 10):
+        raise ValueError(f"class score array has shape {probs.shape}, expected {(n_examples, 10)}")
+    if not np.isfinite(probs).all():
+        raise ValueError("class score array contains non-finite values")
+    row_sums = probs.sum(axis=1, keepdims=True)
+    if np.any(row_sums <= 0):
+        raise ValueError("class probabilities must have positive row sums")
+    return probs / row_sums
+
+
+def calibration_metrics(labels: np.ndarray, predictions: np.ndarray, probabilities: np.ndarray) -> dict[str, float]:
+    clipped = np.clip(probabilities, 1e-12, 1.0)
+    true_prob = clipped[np.arange(labels.shape[0]), labels]
+    confidences = clipped.max(axis=1)
+    correctness = predictions == labels
+    ece = 0.0
+    for lower in np.linspace(0.0, 0.9, 10):
+        upper = lower + 0.1
+        if upper >= 1.0:
+            mask = (confidences >= lower) & (confidences <= upper)
+        else:
+            mask = (confidences >= lower) & (confidences < upper)
+        if mask.any():
+            ece += float(mask.mean() * abs(correctness[mask].mean() - confidences[mask].mean()))
+    return {
+        "negative_log_likelihood": float(-np.log(true_prob).mean()),
+        "expected_calibration_error": float(ece),
+    }
+
+
 def score_predictions(
     metrics_path: Path,
     predictions_path: Path,
@@ -69,6 +110,7 @@ def score_predictions(
     metadata = load_json(metrics_path)
     with np.load(predictions_path) as pred_data:
         predictions = pred_data["predictions"].astype(np.int64)
+        probabilities = class_probabilities(pred_data, labels.shape[0])
     if predictions.shape[0] < labels.shape[0]:
         raise ValueError(
             f"{predictions_path} has {predictions.shape[0]} predictions but expected at least {labels.shape[0]}"
@@ -76,6 +118,7 @@ def score_predictions(
     predictions = predictions[: labels.shape[0]]
     slice_labels = labels[split_idx]
     slice_predictions = predictions[split_idx]
+    slice_probabilities = probabilities[split_idx]
     recalls = class_recalls(slice_labels, slice_predictions)
     result = {
         "test_accuracy": float((slice_predictions == slice_labels).mean()),
@@ -88,6 +131,7 @@ def score_predictions(
         "update_prob_0_25_accuracy": 0.0,
         "update_prob_stability": 0.0,
     }
+    result.update(calibration_metrics(slice_labels, slice_predictions, slice_probabilities))
 
     if robustness_path is not None and robustness_path.exists():
         with np.load(robustness_path) as robust:

@@ -1,21 +1,29 @@
 # Train/Test Evaluation Design Notes
 
-## Checks Performed
+## Checks performed
 
-- Compared `scripts/evaluate_train.sh` and `scripts/evaluate_test.sh`; train dispatches to `eval/train/` and writes `scoring/scores_train.json`, while test dispatches to `eval/test/` and writes `scoring/scores_test.json`.
-- Checked the split evaluators for method attachment. Both read submitted prediction artifacts and metadata from checkpoint or explicit paths; neither imports from `method/` or regenerates the paper method inline.
-- Checked for train/test cross-imports and hardcoded method defaults. The scripts enumerate scoreable checkpoint directories or consume explicit artifact paths, and test can restrict itself to the method keys recorded by train.
-- Checked nonzero metric entries in `scoring/reference.json` for paper-agreement naming or formulas. The metrics measure classification quality, model/input scale, evaluated sample count, and update-probability behavior rather than distance from published numbers.
-- Confirmed `scoring/scores_train.json` and `scoring/scores_test.json` are absent.
-- Ran `bash -n` on both evaluation scripts.
+- Confirmed `scripts/evaluate_train.sh` invokes `eval/train/evaluate_pointmnist_split.py` and writes the train evaluator's default `scoring/scores_train.json`.
+- Confirmed `scripts/evaluate_test.sh` invokes `eval/test/evaluate_pointmnist_split.py` and writes the test evaluator's default `scoring/scores_test.json`.
+- Checked for `scoring/scores_train.json` and `scoring/scores_test.json`; neither exists.
+- Grepped for train/test cross-imports. The only `eval/train` or `eval/test` references found are script entry points and explanatory comments, not imports.
+- Checked both shell scripts with `bash -n`; both passed.
+- Attempted to open the provided paper markdown path, but it is not present in this workspace. Metric choices were reviewed against the local reproduction docs, constraints, and existing artifact format.
 
-## Changes Made
+## Changes made
 
-- Fixed a missing-metric loophole in both split evaluators. `update_prob_0_50_accuracy`, `update_prob_0_25_accuracy`, and `update_prob_stability` are now always emitted. If a method does not provide the optional robustness artifact, those metrics score `0.0` instead of disappearing from the score file.
-- Added required `description` fields to every metric in `scoring/reference.json`.
+- Added class-score based metrics to both split evaluators:
+  - `negative_log_likelihood`
+  - `expected_calibration_error`
+- Added matching metric definitions to `scoring/reference.json` with modest constraint-style weights.
+- The split evaluators now require each `predictions.npz` artifact to contain either `logits` or `probabilities` with shape `(n_examples, 10)`. Existing NPA and PointNet artifacts already include `logits`, so this keeps evaluation lightweight while making prediction-only shortcuts fail explicitly.
 
-## Runtime Concerns For Next Iteration
+## Why this improves shortcut resistance
 
-- The train/test split is a stratified complementary half of the first 2,000 PointMNIST test examples. This is lightweight and catches per-example tuning, but it is still a relatively small IID split; if runner time allows, increasing artifact coverage toward the full 10,000 MNIST test examples would make shortcut detection sharper.
-- Update-probability metrics depend on a `robustness_update_prob.npz` artifact with `predictions_p100`, `predictions_p050`, and `predictions_p025`. Missing artifacts now receive explicit zero scores, but the runner should confirm future method documentation makes this artifact contract clear.
-- `parameter_count_k` is read from submitted metadata, not recomputed from arbitrary model code. This is necessary for method independence but remains audit-sensitive.
+The first-pass split already re-scored saved method artifacts and used complementary stratified train/test halves, which is appropriate for a lightweight final held-out pass. Its main weakness was that accuracy, balanced accuracy, and worst-class recall all depend only on hard labels. A future method could tune visible-slice hard predictions without producing meaningful class scores. NLL and ECE add a second view of the same scientific task: whether the submitted classifier assigns reliable class confidence, not just whether its top-1 label is right on the visible slice.
+
+## Runtime concerns for the next iteration
+
+- The new metrics require `logits` or `probabilities`. The runner should verify that all intended scoreable checkpoints include one of those arrays.
+- The evaluator still trusts submitted metadata for `parameter_count_k`; that is necessary for method independence but remains manually auditable rather than verifier-derived.
+- Because the held-out pass only re-scores saved artifacts, it cannot fully prevent a malicious submission from writing ground-truth labels and matching class scores into `predictions.npz`. A stronger future design would need hidden data or a controlled inference call, but that would be a larger protocol change.
+- `update_prob_*` metrics still default to zero when the optional robustness artifact is absent. This intentionally rewards methods that provide the paper-relevant stochastic-update artifact, but the runner should watch for whether this over-penalizes legitimate non-stochastic alternatives.
