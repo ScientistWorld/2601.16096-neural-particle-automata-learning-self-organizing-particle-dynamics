@@ -15,4 +15,4 @@
 - `python validate.py --compare` passed inside the compute container, including method/eval separation, artifact-reading checks, split-score independence, and score comparison.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`. The reusable environment reproduces the paper's PointMNIST core claim at the paper's 512-particle setting and includes additional update-probability robustness scoring; broader morphogenesis and texture experiments remain out of scope for this packaged reproduction.
+- Completed at milestone `core_claim_plus`.
