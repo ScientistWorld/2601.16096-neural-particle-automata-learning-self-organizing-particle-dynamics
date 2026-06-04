@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Complementary stratified PointMNIST halves; 22 train metrics, 22 test metrics; NPA train/test accuracy 0.9549/0.9511 and MRR 0.9730/0.9716, baseline 0.6239/0.6122 and MRR 0.7677/0.7566; no nulls or method-key mismatches."
+notes: "Packaging audit passed: download.sh has executable public MNIST fetches, URLs resolve, and repo code has no banned shared/ paths."
