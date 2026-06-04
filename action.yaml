@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: pending
-gpus: 1
+action: done
+gpus: 0
 test: false
-milestone: core_claim
-notes: ""
+milestone: core_claim_plus
+notes: "Packaged and validated the PointMNIST NPA reproduction. The 512-particle validation-selected NPA checkpoint reaches 95.3% held-out accuracy versus a 61.8% PointNet-style baseline, with constraint and update-probability robustness metrics recorded."
