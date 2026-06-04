@@ -83,6 +83,9 @@ def score_predictions(
         "parameter_count_k": float(metadata["parameter_count"]) / 1000.0,
         "n_points": float(metadata.get("n_points", 512)),
         "test_examples": float(split_idx.shape[0]),
+        "update_prob_0_50_accuracy": 0.0,
+        "update_prob_0_25_accuracy": 0.0,
+        "update_prob_stability": 0.0,
     }
 
     if robustness_path is not None and robustness_path.exists():
