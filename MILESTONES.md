@@ -24,4 +24,4 @@
 - `python validate.py --compare` passes with the expanded scoring schema.
 
 ## Stop Justification
-- Completed at milestone `core_claim_plus`. The reusable environment reproduces the central PointMNIST claim with the paper's actual SPH/NPA computation and includes an additional inference robustness setting; broader morphology, texture, regeneration, and large-scale robustness studies remain outside the packaged scope.
+- Completed at milestone `core_claim_plus`.

@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: true
-milestone: core_claim
-notes: "Audit fixes applied. Run a corrected-training smoke test, regenerate PointMNIST update-probability robustness artifacts from the 512-point checkpoint, rerun evaluate.sh, and validate before restoring core_claim_plus."
+action: done
+gpus: 0
+test: false
+milestone: core_claim_plus
+notes: "Job 2e3a7585-216 passed. The 512-point validation-selected NPA checkpoint scores 95.3% held-out accuracy versus a 61.8% PointNet-style sanity baseline, with update-probability robustness artifacts scoring 96.85% at p=0.50, 93.65% at p=0.25, and 92.9% stability. validate.py --compare passes."
