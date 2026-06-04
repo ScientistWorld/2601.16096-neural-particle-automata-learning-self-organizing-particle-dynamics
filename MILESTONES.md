@@ -21,6 +21,11 @@
 - Fixed the evaluator/script interface so artifact paths can be explicitly disabled, `scripts/baseline.sh` scores baseline-only outputs without stale NPA defaults, and `scripts/method.sh` includes baseline artifacts only through an explicit `BASELINE_OUT_DIR`.
 - Updated `scripts/run.sh` and `scripts/reproduce.sh` to pass matching baseline artifacts when combined scoring is desired.
 
+### [2026-06-04 17:22] - core_claim_plus
+- Retry smoke job `497b9d83-e82` completed successfully in the compute container.
+- The job trained fresh 128-point PointNet and NPA smoke outputs under `tmp/`, regenerated NPA robustness artifacts, and wrote both baseline-only and combined method/baseline smoke scores without stale artifact leakage.
+- Container validation passed for reference-only checks and for the final 512-point scored reproduction: NPA 95.3% held-out accuracy versus 61.8% PointNet-style sanity baseline, with parameter count, point count, class-balance, and update-probability robustness metrics.
+
 ## Stop Justification
 
-Not stopping in this turn; resubmitting the short smoke job after fixing baseline-only and combined scoring artifact selection.
+Stopping at `core_claim_plus`: the core PointMNIST claim is reproduced at the paper's 512-particle setting and the reusable scripts have now been verified from fresh temporary outputs in the compute container. Broader task families from the paper remain future work.

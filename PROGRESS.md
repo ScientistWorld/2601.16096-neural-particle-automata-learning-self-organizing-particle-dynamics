@@ -157,6 +157,15 @@ Continuation audit on 2026-06-04 verified that the latest completed scheduler jo
 
 Fresh-path smoke job `29582a4a-c7d` failed after the baseline step. The baseline trained and wrote 128-example predictions, but `scripts/baseline.sh` called the evaluator without disabling the default 512-point NPA artifact, so evaluation rejected the mismatched prediction count. The evaluator now accepts explicit disabled artifact paths, baseline-only runs disable NPA inputs, and method runs include a baseline only when `BASELINE_OUT_DIR` points to matching artifacts. `scripts/run.sh` passes the smoke baseline directory to the smoke method step, and `scripts/reproduce.sh` passes the paper-scale baseline directory during method scoring.
 
+Fresh-path retry job `497b9d83-e82` completed successfully after the artifact-selection fix.
+
+- Baseline smoke output: 8.59% accuracy on 128 held-out 128-point examples, scored baseline-only from `tmp/run_smoke_pointnet`.
+- NPA smoke output: 13.28% accuracy after one epoch on the same tiny smoke split, scored together with the matching smoke baseline from `tmp/run_smoke_npa`.
+- Robustness artifacts were regenerated for update probabilities 1.0, 0.5, and 0.25.
+- The job then ran `python validate.py --reference-only` and `python validate.py --compare`; both passed in the compute container.
+
+The smoke numbers are intentionally tiny-scale script checks, not the reproduction result. The final scored reproduction remains the 512-point validation-selected NPA checkpoint at 95.3% held-out accuracy versus the 61.8% PointNet-style sanity baseline.
+
 ## Deviations from Paper
 
 The implementation uses dense PyTorch pairwise SPH tensors instead of the paper's custom hash-grid CUDA kernels. This preserves the NPA/SPH computation but is a reduced-scale implementation for reproducibility in this benchmark environment.
