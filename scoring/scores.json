@@ -3,7 +3,7 @@
     "pointmnist_classification": {
       "results": {
         "npa": {
-          "test_accuracy": 0.919,
+          "test_accuracy": 0.953,
           "parameter_count_k": 28.186,
           "n_points": 512.0
         },
