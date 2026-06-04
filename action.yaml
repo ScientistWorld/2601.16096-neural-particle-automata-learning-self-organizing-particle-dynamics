@@ -1,4 +1,4 @@
-action: submit
+action: done
 gpus: 0
 test: false
-notes: "Rerun split scoring after replacing invalid NLL/ECE calibration metrics with class-score MRR."
+notes: "Complementary stratified PointMNIST halves; 22 train metrics, 22 test metrics; NPA train/test accuracy 0.9549/0.9511 and MRR 0.9730/0.9716, baseline 0.6239/0.6122 and MRR 0.7677/0.7566; no nulls or method-key mismatches."
