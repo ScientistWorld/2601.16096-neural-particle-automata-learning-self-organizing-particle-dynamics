@@ -4,7 +4,7 @@
 
 The workspace is scoped to the PointMNIST experiment from "Neural Particle Automata: Learning Self-Organizing Particle Dynamics." The problem and evaluation briefings define the benchmark without method details, while the method briefing summarizes the paper's NPA PointMNIST approach.
 
-Current milestone after follow-up audit: `core_claim_plus`. The corrected implementation reproduces the claim on 128-point, 256-point, and 512-point settings; a 512-point continuation is pending to see whether the paper-count result can be improved.
+Current milestone after follow-up audit: `core_claim_plus`. The corrected implementation reproduces the claim on 128-point, 256-point, and 512-point settings, with the final scored run using the paper's 512-particle PointMNIST setting.
 
 Implemented components:
 
@@ -57,11 +57,11 @@ Continuation job `76ab7c35-172` resumed the 512-point checkpoint for four epochs
 - NPA final accuracy for the continuation was 86.3%, so the best-checkpoint logic remains important for this stochastic rollout schedule.
 - The current `scoring/scores.json` records the 95.25% best checkpoint alongside the 512-point and 28.186k-parameter constraints.
 
-Final continuation job `74c3e35a-7bd` resumed the 95.25% checkpoint for four epochs at learning rate 1e-4.
+Final continuation job `3fd65cf5-2f3` resumed the corrected 512-point checkpoint for six epochs at learning rate 1e-4.
 
-- NPA best accuracy improved slightly to 95.45% on the same 2,000-example test subset.
-- NPA final accuracy for this continuation was 90.25%, again confirming that the best checkpoint is the right scoring artifact.
-- The result is within about 3 percentage points of the paper's 98.42% PointMNIST accuracy while preserving the paper-scale particle count and compact model size.
+- NPA best accuracy improved to 93.3% on the same 2,000-example test subset.
+- NPA final accuracy for this continuation was 92.1%, again confirming that the best checkpoint is the right scoring artifact.
+- The result is within about 5 percentage points of the paper's 98.42% PointMNIST accuracy while preserving the paper-scale particle count and compact model size.
 
 ## Remaining
 
@@ -97,6 +97,13 @@ Corrected 512-point job `d823b282-12b` completed successfully at the paper's par
 - PointNet-style sanity baseline accuracy: 61.8%.
 - NPA parameter count: 28.186k.
 - The best checkpoint was the final epoch, and test L2 loss was still decreasing, so a lower-learning-rate continuation was submitted from this checkpoint.
+
+Corrected 512-point continuation job `3fd65cf5-2f3` completed successfully.
+
+- Corrected NPA best-checkpoint accuracy: 93.3%.
+- PointNet-style sanity baseline accuracy: 61.8%.
+- NPA parameter count: 28.186k.
+- `python validate.py --compare` passed in the compute container, including method/eval separation checks and score comparison.
 
 ## Deviations from Paper
 

@@ -46,5 +46,10 @@
 - The fixed NPA reached 87.1% prediction-based accuracy, compared with 61.8% for the PointNet-style baseline, preserving the 28.186k-parameter compact-model constraint.
 - Submitted a lower-learning-rate continuation from the best 512-point checkpoint because the best epoch was the final epoch and the test L2 loss was still decreasing.
 
+### [2026-06-04 14:20] - core_claim_plus
+- Corrected 512-point continuation job `3fd65cf5-2f3` completed successfully.
+- The fixed NPA reached 93.3% prediction-based accuracy, compared with 61.8% for the PointNet-style baseline, at the paper's 512-particle setting.
+- `python validate.py --compare` passed in the compute container; scoring, import separation, output-based evaluation, and shared-path checks all pass.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

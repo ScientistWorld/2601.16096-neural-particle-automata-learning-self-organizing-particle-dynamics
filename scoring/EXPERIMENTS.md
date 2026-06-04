@@ -6,4 +6,4 @@ This experiment tests whether the reproduced system solves the paper's PointMNIS
 
 The same experiment records model size and point count so future improvements cannot be scored only by increasing capacity or changing the input resolution.
 
-Current reproduced scores use 512 particles, matching the paper's PointMNIST particle count, on a 10,000-train-example and 2,000-test-example subset chosen to keep the dense PyTorch implementation within the job budget. The saved NPA checkpoint reaches 95.45% accuracy against a 55.15% PointNet-style sanity baseline.
+Current reproduced scores use 512 particles, matching the paper's PointMNIST particle count, on a 10,000-train-example and 2,000-test-example subset chosen to keep the dense PyTorch implementation within the job budget. The saved corrected NPA checkpoint reaches 93.3% accuracy against a 61.8% PointNet-style sanity baseline.
