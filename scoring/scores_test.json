@@ -1,0 +1,52 @@
+{
+  "_metadata": {
+    "slice": "test",
+    "split": "stratified_complementary_half",
+    "split_seed": 260116096.0,
+    "n_points": 512.0,
+    "label_pool_examples": 2000.0
+  },
+  "_artifacts": {
+    "npa": {
+      "metrics": "checkpoints/pointmnist_npa_512_valselected/metrics.json",
+      "predictions": "checkpoints/pointmnist_npa_512_valselected/predictions.npz",
+      "robustness": "checkpoints/pointmnist_npa_512_valselected/robustness_update_prob.npz"
+    },
+    "pointnet_small": {
+      "metrics": "checkpoints/pointmnist_pointnet_512_corrected/metrics.json",
+      "predictions": "checkpoints/pointmnist_pointnet_512_corrected/predictions.npz"
+    }
+  },
+  "experiments": {
+    "pointmnist_classification": {
+      "results": {
+        "npa": {
+          "test_accuracy": 0.9511465603190429,
+          "balanced_accuracy": 0.9507236751251174,
+          "worst_class_recall": 0.9101123595505618,
+          "parameter_count_k": 28.186,
+          "n_points": 512.0,
+          "test_examples": 1003.0,
+          "update_prob_0_50_accuracy": 0.9680957128614157,
+          "update_prob_0_25_accuracy": 0.9371884346959123,
+          "update_prob_stability": 0.9322033898305084,
+          "negative_log_likelihood": 1.796227033331806,
+          "expected_calibration_error": 0.7814409079233199
+        },
+        "pointnet_small": {
+          "test_accuracy": 0.6121635094715853,
+          "balanced_accuracy": 0.597604976926349,
+          "worst_class_recall": 0.16666666666666666,
+          "parameter_count_k": 26.314,
+          "n_points": 512.0,
+          "test_examples": 1003.0,
+          "update_prob_0_50_accuracy": 0.0,
+          "update_prob_0_25_accuracy": 0.0,
+          "update_prob_stability": 0.0,
+          "negative_log_likelihood": 1.0608072309363406,
+          "expected_calibration_error": 0.049784719707981116
+        }
+      }
+    }
+  }
+}
