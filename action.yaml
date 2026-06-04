@@ -1,8 +1,6 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Clean validation-selected 512-point NPA reached 91.9% test accuracy and clean 256-point auxiliary run reached 76.6%. Continue the 512-point checkpoint for 6 epochs at lr=1e-4 with validation-based selection, then re-score and validate."
+notes: "Final clean validation-selected 512-point NPA reached 95.3% held-out test accuracy versus 61.8% PointNet-style baseline with 28.186k parameters; auxiliary 256-point run reached 76.6%; validate.py --compare passes."

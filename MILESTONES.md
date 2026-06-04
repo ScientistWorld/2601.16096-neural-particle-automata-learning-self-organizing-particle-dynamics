@@ -69,5 +69,10 @@
 - A clean auxiliary 256-point run reached 76.6% held-out test accuracy with validation-based checkpoint selection.
 - This restores `core_claim_plus`: the paper's actual SPH/NPA method supports the central PointMNIST claim at the paper point count and an additional particle resolution.
 
+### [2026-06-04 15:40] - core_claim_plus
+- Final clean continuation job `673bc84e-54c` completed successfully.
+- The validation-selected 512-point NPA improved to 95.3% held-out test accuracy, compared with 61.8% for the PointNet-style baseline, while preserving 512 particles and 28.186k parameters.
+- The selected checkpoint reached 96.4% validation accuracy at epoch 24, and `python validate.py --compare` passed in the compute container.
+
 ## Stop Justification
-- Continuing after `core_claim_plus`; one more lower-learning-rate continuation is pending because validation accuracy was still improving.
+- Stopping at `core_claim_plus`: the paper's actual SPH/NPA method is reproduced on the PointMNIST core claim at the paper's 512-particle setting and on an additional 256-particle setting, with validation-selected checkpoints and method-independent prediction-based evaluation.

@@ -65,7 +65,7 @@ Final continuation job `3fd65cf5-2f3` resumed the corrected 512-point checkpoint
 
 ## Remaining
 
-- The reusable environment is packaged for the PointMNIST core claim. Broader reproduction of the paper's other task families, such as shape morphogenesis and texture generation, remains future work.
+- The reusable environment is packaged for the PointMNIST core claim. The final clean validation-selected score is 95.3% versus the paper's 98.42% PointMNIST result. Broader reproduction of the paper's other task families, such as shape morphogenesis and texture generation, remains future work.
 
 ## Issues
 
@@ -86,6 +86,14 @@ Clean continuation job `64a8759a-cf6` completed successfully.
 - 512-point best validation accuracy: 94.4% at epoch 18.
 - 512-point held-out test accuracy for that validation-selected checkpoint: 91.9%.
 - 256-point auxiliary held-out test accuracy with validation selection: 76.6%.
+- PointNet-style sanity baseline accuracy at 512 points: 61.8%.
+- NPA parameter count: 28.186k.
+- `python validate.py --compare` passed in the compute container.
+
+Final clean continuation job `673bc84e-54c` completed successfully.
+
+- 512-point best validation accuracy: 96.4% at epoch 24.
+- 512-point held-out test accuracy for that validation-selected checkpoint: 95.3%.
 - PointNet-style sanity baseline accuracy at 512 points: 61.8%.
 - NPA parameter count: 28.186k.
 - `python validate.py --compare` passed in the compute container.
@@ -132,6 +140,6 @@ The first submitted job is a smoke test using 128 points and small train/test su
 
 After the smoke job, the NPA readout was changed from a single linear layer to a 16 -> 256 -> 10 MLP so the parameter count matches the paper's reported 21k + 7k split. Training loss now supervises every particle's readout against the one-hot label to better match the paper's consensus-classification behavior.
 
-The implementation now saves the best validation/test checkpoint metrics during a run rather than only reporting the final epoch. This keeps stochastic rollout instability from discarding a better learned rule observed earlier in the same training schedule.
+The implementation now selects checkpoints by validation accuracy on a held-out split from the training data, then reports held-out test accuracy for that validation-selected checkpoint. This keeps stochastic rollout instability from discarding a better learned rule observed earlier in the same training schedule without selecting on the test set.
 
 The 512-point result uses a 10,000/2,000 train/test subset instead of the full MNIST train/test split to fit the available runtime with the dense PyTorch SPH implementation.
