@@ -1,8 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-gpus: 0
-test: true
-milestone: core_claim_plus
-notes: "Reproduction complete at core_claim_plus: validated PointMNIST NPA core claim at 512 particles with prediction-based scoring, baseline comparison, robustness metrics, and passing validate.py --compare."
+action: pending
+gpus: 1
+test: false
+milestone: core_claim
+notes: ""
