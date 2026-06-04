@@ -18,11 +18,17 @@ set -e
 
 cd /home/user
 
-N_POINTS=512 TRAIN_SIZE=10000 TEST_SIZE=2000 EPOCHS=5 OUT_DIR=checkpoints/pointmnist_pointnet bash scripts/baseline.sh
+BASELINE_DIR="${BASELINE_DIR:-checkpoints/pointmnist_pointnet_512_reproduce}"
+NPA_DIR="${NPA_DIR:-checkpoints/pointmnist_npa_512_reproduce}"
+SCORE_OUT="${SCORE_OUT:-scoring/scores.json}"
 
-N_POINTS=512 TRAIN_SIZE=10000 TEST_SIZE=2000 EPOCHS=8 BATCH_SIZE=4 LR=0.001 VALIDATION_SIZE=1000 OUT_DIR=checkpoints/pointmnist_npa BASELINE_OUT_DIR=checkpoints/pointmnist_pointnet bash scripts/method.sh
+rm -rf "${BASELINE_DIR}" "${NPA_DIR}"
 
-RESUME=checkpoints/pointmnist_npa/model.pt \
+N_POINTS=512 TRAIN_SIZE=10000 TEST_SIZE=2000 EPOCHS=5 OUT_DIR="${BASELINE_DIR}" SCORE_OUT=tmp/reproduce_baseline_scores.json bash scripts/baseline.sh
+
+N_POINTS=512 TRAIN_SIZE=10000 TEST_SIZE=2000 EPOCHS=8 BATCH_SIZE=4 LR=0.001 VALIDATION_SIZE=1000 OUT_DIR="${NPA_DIR}" BASELINE_OUT_DIR="${BASELINE_DIR}" SCORE_OUT="${SCORE_OUT}" bash scripts/method.sh
+
+RESUME="${NPA_DIR}/model.pt" \
 N_POINTS=512 \
 TRAIN_SIZE=10000 \
 TEST_SIZE=2000 \
@@ -31,11 +37,12 @@ VALIDATION_SIZE=1000 \
 BATCH_SIZE=4 \
 LR=0.0005 \
 EPOCH_OFFSET=8 \
-OUT_DIR=checkpoints/pointmnist_npa \
-BASELINE_OUT_DIR=checkpoints/pointmnist_pointnet \
+OUT_DIR="${NPA_DIR}" \
+BASELINE_OUT_DIR="${BASELINE_DIR}" \
+SCORE_OUT="${SCORE_OUT}" \
 bash scripts/method.sh
 
-RESUME=checkpoints/pointmnist_npa/model.pt \
+RESUME="${NPA_DIR}/model.pt" \
 N_POINTS=512 \
 TRAIN_SIZE=10000 \
 TEST_SIZE=2000 \
@@ -44,6 +51,7 @@ VALIDATION_SIZE=1000 \
 BATCH_SIZE=4 \
 LR=0.0001 \
 EPOCH_OFFSET=12 \
-OUT_DIR=checkpoints/pointmnist_npa \
-BASELINE_OUT_DIR=checkpoints/pointmnist_pointnet \
+OUT_DIR="${NPA_DIR}" \
+BASELINE_OUT_DIR="${BASELINE_DIR}" \
+SCORE_OUT="${SCORE_OUT}" \
 bash scripts/method.sh

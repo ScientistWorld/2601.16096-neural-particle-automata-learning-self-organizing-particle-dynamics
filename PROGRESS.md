@@ -166,6 +166,11 @@ Fresh-path retry job `497b9d83-e82` completed successfully after the artifact-se
 
 The smoke numbers are intentionally tiny-scale script checks, not the reproduction result. The final scored reproduction remains the 512-point validation-selected NPA checkpoint at 95.3% held-out accuracy versus the 61.8% PointNet-style sanity baseline.
 
+Final packaging audit on 2026-06-04 found two remaining issues before resubmission.
+
+- `reference.json` declared `mean_reciprocal_rank`, while the main evaluator only emitted it in the auxiliary train/test split evaluators. `eval/evaluate_pointmnist.py` now computes MRR directly from saved logits or probabilities, so `scores.json` will match the declared scoring schema after the next container run.
+- `scripts/run.sh` only evaluated existing ignored checkpoints. It now calls `scripts/reproduce.sh`, which trains fresh 512-point baseline and NPA artifacts into dedicated `_reproduce` checkpoint directories, regenerates update-probability robustness outputs, scores them through the method-independent evaluator, runs train/test split evaluation on those same artifacts, and finishes with `python validate.py --compare`.
+
 ## Deviations from Paper
 
 The implementation uses dense PyTorch pairwise SPH tensors instead of the paper's custom hash-grid CUDA kernels. This preserves the NPA/SPH computation but is a reduced-scale implementation for reproducibility in this benchmark environment.

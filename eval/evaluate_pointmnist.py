@@ -37,6 +37,14 @@ def class_recalls(labels: np.ndarray, predictions: np.ndarray) -> np.ndarray:
     return np.asarray(recalls, dtype=np.float64)
 
 
+def mean_reciprocal_rank(labels: np.ndarray, scores: np.ndarray) -> float:
+    order = np.argsort(-scores, axis=1)
+    ranks = np.empty_like(order)
+    ranks[np.arange(order.shape[0])[:, None], order] = np.arange(1, order.shape[1] + 1)
+    true_ranks = ranks[np.arange(labels.shape[0]), labels].astype(np.float64)
+    return float((1.0 / true_ranks).mean())
+
+
 def optional_path(value: str | None) -> Path | None:
     if value is None:
         return None
@@ -59,16 +67,25 @@ def maybe_result(
     m = load_metrics(metrics_path)
     with np.load(predictions_path) as pred_data:
         predictions = pred_data["predictions"].astype(np.int64)
+        if "logits" in pred_data:
+            scores = pred_data["logits"].astype(np.float64)
+        elif "probabilities" in pred_data:
+            scores = pred_data["probabilities"].astype(np.float64)
+        else:
+            raise ValueError(f"{predictions_path} must include logits or probabilities")
     if predictions.shape[0] != labels.shape[0]:
         raise ValueError(
             f"{predictions_path} has {predictions.shape[0]} predictions but expected {labels.shape[0]}"
         )
+    if scores.shape != (labels.shape[0], 10):
+        raise ValueError(f"{predictions_path} class scores have shape {scores.shape}, expected {(labels.shape[0], 10)}")
     recalls = class_recalls(labels, predictions)
     accuracy = float((predictions == labels).mean())
     result = {
         "test_accuracy": accuracy,
         "balanced_accuracy": float(recalls.mean()),
         "worst_class_recall": float(recalls.min()),
+        "mean_reciprocal_rank": mean_reciprocal_rank(labels, scores),
         "parameter_count_k": float(m["parameter_count"]) / 1000.0,
         "n_points": float(m.get("n_points", 512)),
         "test_examples": float(labels.shape[0]),

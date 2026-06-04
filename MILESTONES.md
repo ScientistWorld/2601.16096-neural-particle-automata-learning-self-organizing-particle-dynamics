@@ -32,5 +32,11 @@
 - Corrected an invalid probability-calibration metric discovered during the first split run: NPA emits MSE-style class scores, so the split evaluators now use class-score mean reciprocal rank instead of softmax NLL/ECE.
 - Final split results remain consistent with the core claim: NPA train/test accuracy is 95.49%/95.11% versus PointNet 62.39%/61.22%, with closely matched train/test MRR and the existing compact-model, point-count, and stochastic-update constraints.
 
+### [2026-06-04 17:44] - core_claim_plus
+- Launched parallel audits of algorithm fidelity and evaluation packaging.
+- Algorithm audit found no method-substitution issue: the PointMNIST code implements SPH-based NPA perception, the detached corrected gradient, shared iterative update MLP, stochastic masks, state-pool training, and per-particle consensus classification.
+- Packaging audit found that the main evaluator omitted the declared `mean_reciprocal_rank` metric and that `scripts/run.sh` only rescored existing ignored checkpoints.
+- Fixed the main evaluator to compute MRR from saved logits/probabilities and changed `scripts/run.sh` to run a fresh 512-point reproduction into dedicated checkpoint directories before scoring and validation.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

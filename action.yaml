@@ -1,5 +1,5 @@
-action: done
-gpus: 0
+action: submit
+gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Packaging audit passed: download.sh has executable public MNIST fetches, URLs resolve, and repo code has no banned shared/ paths."
+notes: "Fresh 512-point PointMNIST reproduction after packaging audit: train baseline and NPA into dedicated reproduce checkpoint dirs, regenerate MRR-bearing scores.json plus split scores, and run validate.py --compare."
