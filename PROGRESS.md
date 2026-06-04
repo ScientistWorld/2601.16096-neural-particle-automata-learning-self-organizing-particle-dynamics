@@ -74,6 +74,12 @@ Local validation cannot execute PyTorch because the login environment does not h
 
 Continuation audit on 2026-06-04 found one scoring-contract issue: auxiliary `scores_train.json` and `scores_test.json` used checkpoint directory names rather than canonical `reference.json` method names, and the main evaluator did not emit the declared class-balance metrics. The evaluators now canonicalize discovered artifacts to `npa` and `pointnet_small`, prefer the validation-selected NPA checkpoint during auto-discovery, and compute `balanced_accuracy` plus `worst_class_recall` directly from prediction artifacts.
 
+CPU validation job `4cdf3442-e03` completed successfully after this fix.
+
+- `scoring/scores.json` now reports NPA accuracy 95.3%, balanced accuracy 95.18%, and worst-class recall 92.18% on the 2,000-example held-out slice; PointNet-style baseline accuracy is 61.8%.
+- Split scoring now reports canonical `npa` and `pointnet_small` method keys for both train and held-out slices.
+- `python validate.py --compare` passed in the compute container with all scoring and structural checks.
+
 Continuation audit issue: the saved 93.3% corrected 512-point artifact was selected by test accuracy during training. This does not affect the method implementation or the independence of `eval/`, but it invalidates that artifact as the final scored result. The training script now holds out validation examples from the training split and selects checkpoints by validation accuracy; test predictions are written only for the validation-selected checkpoint.
 
 Clean validation-selected 512-point job `1324e88f-427` completed successfully.
