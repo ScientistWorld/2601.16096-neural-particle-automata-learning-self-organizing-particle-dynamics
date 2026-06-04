@@ -5,4 +5,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Packaged and validated the PointMNIST NPA reproduction. The 512-particle validation-selected NPA checkpoint reaches 95.3% held-out accuracy versus a 61.8% PointNet-style baseline, with constraint and update-probability robustness metrics recorded."
+notes: "Continuation audit restored core_claim_plus. The implementation is a real SPH/NPA PointMNIST method, evaluation is method-independent and artifact-based, python validate.py --compare passes, and the 512-particle validation-selected checkpoint remains at 95.3% held-out accuracy versus a 61.8% baseline."

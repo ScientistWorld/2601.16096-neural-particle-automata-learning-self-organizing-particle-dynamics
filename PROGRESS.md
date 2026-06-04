@@ -72,6 +72,8 @@ Final continuation job `3fd65cf5-2f3` resumed the corrected 512-point checkpoint
 
 Local validation cannot execute PyTorch because the login environment does not have `torch` installed. This is expected; dependencies are installed by `environment/setup.sh` in the compute container.
 
+Continuation audit on 2026-06-04 re-read the method, evaluation, baseline, scripts, scoring documents, and environment setup. The implementation remains a recognizable SPH-based Neural Particle Automata reproduction for PointMNIST, not a surrogate model. The evaluator remains method-independent and prediction-artifact based. `python validate.py --compare` passed on the login node; `bash scripts/evaluate.sh` still requires the container Python environment because the login Python lacks `numpy`, matching the dependency note above.
+
 Continuation audit on 2026-06-04 found one scoring-contract issue: auxiliary `scores_train.json` and `scores_test.json` used checkpoint directory names rather than canonical `reference.json` method names, and the main evaluator did not emit the declared class-balance metrics. The evaluators now canonicalize discovered artifacts to `npa` and `pointnet_small`, prefer the validation-selected NPA checkpoint during auto-discovery, and compute `balanced_accuracy` plus `worst_class_recall` directly from prediction artifacts.
 
 CPU validation job `4cdf3442-e03` completed successfully after this fix.
