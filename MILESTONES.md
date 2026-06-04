@@ -48,5 +48,10 @@
 - Re-ran `python validate.py --compare`; all scoring and structure checks pass with NPA 95.3% held-out accuracy on the 512-point/2,000-example reproduction slice versus 61.8% for the sanity baseline.
 - Confirmed no further job is needed: the core PointMNIST method, method-independent evaluator, download/environment scripts, documentation, and final action state are packaged.
 
+### [2026-06-04 17:55] - core_claim_plus
+- Completed the final verification pass for gym readiness, including folder structure, method/problem separation, score design, train/test artifacts, download URL validity, and committed-code portability.
+- Added a generic artifact interface to the main evaluator so future methods can be scored under their own names without changing `eval/`.
+- Re-ran static compilation and `python validate.py --compare`; all checks pass.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

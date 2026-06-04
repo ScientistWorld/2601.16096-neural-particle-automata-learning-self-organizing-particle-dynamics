@@ -2,4 +2,4 @@ action: done
 gpus: 0
 test: false
 milestone: core_claim_plus
-notes: "Final audit passed: PointMNIST NPA reproduction is packaged at core_claim_plus with 95.3% held-out accuracy, artifact-based scoring, and validated scripts/docs."
+notes: "Final verification passed; generic artifact scoring is available and the PointMNIST gym is ready at core_claim_plus."

@@ -15,6 +15,8 @@ from pathlib import Path
 
 import numpy as np
 
+EXPERIMENT = "pointmnist_classification"
+
 
 def load_metrics(path: Path) -> dict:
     with path.open() as f:
@@ -52,6 +54,20 @@ def optional_path(value: str | None) -> Path | None:
     if normalized in {"", "none", "null", "-"}:
         return None
     return Path(value)
+
+
+def parse_artifact_spec(spec: str) -> tuple[str, Path, Path, Path | None]:
+    """Parse NAME:METRICS:PREDICTIONS[:ROBUSTNESS] for generic submissions."""
+    parts = spec.split(":")
+    if len(parts) not in {3, 4}:
+        raise ValueError(
+            "--method entries must have the form NAME:METRICS_JSON:PREDICTIONS_NPZ[:ROBUSTNESS_NPZ]"
+        )
+    name = parts[0].strip()
+    if not name:
+        raise ValueError("method name cannot be empty")
+    robustness = optional_path(parts[3]) if len(parts) == 4 else None
+    return name, Path(parts[1]), Path(parts[2]), robustness
 
 
 def maybe_result(
@@ -116,6 +132,16 @@ def maybe_result(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--method",
+        action="append",
+        default=[],
+        metavar="NAME:METRICS:PREDICTIONS[:ROBUSTNESS]",
+        help=(
+            "Score a generic method artifact. May be repeated. Predictions must "
+            "be an NPZ containing predictions plus logits or probabilities."
+        ),
+    )
     parser.add_argument("--npa-metrics", default="checkpoints/pointmnist_npa_512_valselected/metrics.json")
     parser.add_argument("--npa-predictions", default="checkpoints/pointmnist_npa_512_valselected/predictions.npz")
     parser.add_argument("--npa-robustness", default="checkpoints/pointmnist_npa_512_valselected/robustness_update_prob.npz")
@@ -127,8 +153,9 @@ def main() -> None:
     parser.add_argument("--out", default="scoring/scores.json")
     args = parser.parse_args()
 
-    labels = load_labels(Path(args.data_dir), args.n_points, args.test_size)
     results = {}
+
+    labels = load_labels(Path(args.data_dir), args.n_points, args.test_size)
     npa = maybe_result(
         optional_path(args.npa_metrics),
         optional_path(args.npa_predictions),
@@ -140,8 +167,13 @@ def main() -> None:
     pointnet = maybe_result(optional_path(args.baseline_metrics), optional_path(args.baseline_predictions), labels)
     if pointnet:
         results["pointnet_small"] = pointnet
+    for spec in args.method:
+        name, metrics_path, predictions_path, robustness_path = parse_artifact_spec(spec)
+        result = maybe_result(metrics_path, predictions_path, labels, robustness_path)
+        if result:
+            results[name] = result
 
-    scores = {"experiments": {"pointmnist_classification": {"results": results}}}
+    scores = {"experiments": {EXPERIMENT: {"results": results}}}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w") as f:

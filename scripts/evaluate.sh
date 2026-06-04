@@ -17,6 +17,7 @@
 # Example usage:
 #   bash scripts/evaluate.sh
 #   bash scripts/evaluate.sh --npa-predictions checkpoints/pointmnist_npa/predictions.npz
+#   bash scripts/evaluate.sh --method my_method:checkpoints/my_method/metrics.json:checkpoints/my_method/predictions.npz
 #
 # Called from run.sh after training, or independently.
 
