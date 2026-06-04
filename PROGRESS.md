@@ -4,7 +4,7 @@
 
 The workspace is scoped to the PointMNIST experiment from "Neural Particle Automata: Learning Self-Organizing Particle Dynamics." The problem and evaluation briefings define the benchmark without method details, while the method briefing summarizes the paper's NPA PointMNIST approach.
 
-Current milestone: `core_claim`. The implementation is the paper's SPH-based PointMNIST NPA, and the final 512-point result is selected using a validation split from the training set rather than test accuracy.
+Current milestone: `core_claim_plus`. The implementation is the paper's SPH-based PointMNIST NPA, and the final 512-point result is selected using a validation split from the training set rather than test accuracy.
 
 Implemented components:
 
@@ -12,6 +12,7 @@ Implemented components:
 - A PyTorch Neural Particle Automata classifier using local SPH perception, Poly6 smoothing, Spiky gradients, moment-matrix gradient correction, a shared two-layer update MLP, stochastic updates, and L2 one-hot classification loss.
 - A small PointNet-style baseline to validate that the evaluation pipeline can score non-NPA submissions.
 - Method-agnostic evaluation that reads saved metrics artifacts and writes `scoring/scores.json`.
+- Inference-time update-probability robustness evaluation from saved method artifacts.
 - Idempotent MNIST download script with verified URLs.
 
 ## Results
@@ -132,6 +133,14 @@ Corrected 512-point continuation job `3fd65cf5-2f3` completed successfully.
 - NPA parameter count: 28.186k.
 - `python validate.py --compare` passed in the compute container, including method/eval separation checks and score comparison.
 
+Audit follow-up job `2e3a7585-216` completed successfully after tightening the remaining issues identified in the continuation audit.
+
+- The training smoke run uses persistent state-pool owner tracking, so hidden states are reset when a pool slot is reused by a different training example.
+- The training script no longer logs or selects on test accuracy during epochs; test predictions are written once for the validation-selected checkpoint.
+- The 512-point scored NPA checkpoint remains at 95.3% held-out accuracy against the 61.8% PointNet-style sanity baseline.
+- Update-probability robustness is now scored from method-produced artifacts: 96.85% accuracy at update probability 0.50, 93.65% accuracy at update probability 0.25, and 92.9% prediction stability across update probabilities.
+- `python validate.py --compare` passed in the compute container with the expanded scoring schema.
+
 ## Deviations from Paper
 
 The implementation uses dense PyTorch pairwise SPH tensors instead of the paper's custom hash-grid CUDA kernels. This preserves the NPA/SPH computation but is a reduced-scale implementation for reproducibility in this benchmark environment.
@@ -142,4 +151,6 @@ After the smoke job, the NPA readout was changed from a single linear layer to a
 
 The implementation now selects checkpoints by validation accuracy on a held-out split from the training data, then reports held-out test accuracy for that validation-selected checkpoint. This keeps stochastic rollout instability from discarding a better learned rule observed earlier in the same training schedule without selecting on the test set.
 
-The 512-point result uses a 10,000/2,000 train/test subset instead of the full MNIST train/test split to fit the available runtime with the dense PyTorch SPH implementation.
+The 512-point result uses a 10,000/2,000 train/test subset instead of the full MNIST train/test split to fit the available runtime with the dense PyTorch SPH implementation. The evaluator records `test_examples` so this deviation is explicit.
+
+The update-probability robustness scores are reproduced diagnostics rather than paper-reported table entries. They measure the paper's qualitative claim that NPA rollouts remain usable when only a stochastic subset of particles updates at each step.

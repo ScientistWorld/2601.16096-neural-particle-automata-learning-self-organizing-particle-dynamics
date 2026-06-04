@@ -39,13 +39,13 @@ Check off items as you complete them. Order does not matter; keep this focused o
 ## Data
 
 - [x] PointMNIST dataset generation/acquisition
-- [ ] Pretrained models downloaded if needed
+- [x] Pretrained models downloaded if needed (not applicable; no pretrained models are used)
 
 ## Milestones
 
 - [x] `method_runs` - the paper's method executes end-to-end without errors
 - [x] `core_claim` - PointMNIST accuracy supports the central claim
-- [ ] `core_claim_plus` - additional stability or robustness settings
+- [x] `core_claim_plus` - additional stability or robustness settings
 - [x] Paper-scale PointMNIST setting attempted with 512 particles
 - [ ] `secondary_claims`
 - [ ] `majority`
