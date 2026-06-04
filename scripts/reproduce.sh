@@ -18,20 +18,20 @@ set -e
 
 cd /home/user
 
-bash scripts/download.sh
+N_POINTS=512 TRAIN_SIZE=10000 TEST_SIZE=2000 EPOCHS=5 OUT_DIR=checkpoints/pointmnist_pointnet bash scripts/baseline.sh
 
-N_POINTS=512 TRAIN_SIZE=10000 TEST_SIZE=2000 EPOCHS=5 bash scripts/baseline.sh
-
-N_POINTS=512 TRAIN_SIZE=10000 TEST_SIZE=2000 EPOCHS=8 BATCH_SIZE=2 LR=0.001 bash scripts/method.sh
+N_POINTS=512 TRAIN_SIZE=10000 TEST_SIZE=2000 EPOCHS=8 BATCH_SIZE=4 LR=0.001 VALIDATION_SIZE=1000 OUT_DIR=checkpoints/pointmnist_npa bash scripts/method.sh
 
 RESUME=checkpoints/pointmnist_npa/model.pt \
 N_POINTS=512 \
 TRAIN_SIZE=10000 \
 TEST_SIZE=2000 \
 EPOCHS=4 \
-BATCH_SIZE=2 \
+VALIDATION_SIZE=1000 \
+BATCH_SIZE=4 \
 LR=0.0005 \
 EPOCH_OFFSET=8 \
+OUT_DIR=checkpoints/pointmnist_npa \
 bash scripts/method.sh
 
 RESUME=checkpoints/pointmnist_npa/model.pt \
@@ -39,7 +39,9 @@ N_POINTS=512 \
 TRAIN_SIZE=10000 \
 TEST_SIZE=2000 \
 EPOCHS=4 \
-BATCH_SIZE=2 \
+VALIDATION_SIZE=1000 \
+BATCH_SIZE=4 \
 LR=0.0001 \
 EPOCH_OFFSET=12 \
+OUT_DIR=checkpoints/pointmnist_npa \
 bash scripts/method.sh

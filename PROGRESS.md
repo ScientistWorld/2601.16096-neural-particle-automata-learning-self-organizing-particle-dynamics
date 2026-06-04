@@ -4,7 +4,7 @@
 
 The workspace is scoped to the PointMNIST experiment from "Neural Particle Automata: Learning Self-Organizing Particle Dynamics." The problem and evaluation briefings define the benchmark without method details, while the method briefing summarizes the paper's NPA PointMNIST approach.
 
-Current milestone after follow-up audit: `core_claim_plus`. The corrected implementation reproduces the claim on 128-point, 256-point, and 512-point settings, with the final scored run using the paper's 512-particle PointMNIST setting.
+Current milestone after continuation audit: `core_claim`. The implementation is the paper's SPH-based PointMNIST NPA, but the previous 512-point checkpoint was selected using test-set accuracy. Training now uses a validation split from the training set for checkpoint selection, and a fresh clean 512-point job is pending.
 
 Implemented components:
 
@@ -70,6 +70,8 @@ Final continuation job `3fd65cf5-2f3` resumed the corrected 512-point checkpoint
 ## Issues
 
 Local validation cannot execute PyTorch because the login environment does not have `torch` installed. This is expected; dependencies are installed by `environment/setup.sh` in the compute container.
+
+Continuation audit issue: the saved 93.3% corrected 512-point artifact was selected by test accuracy during training. This does not affect the method implementation or the independence of `eval/`, but it invalidates that artifact as the final scored result. The training script now holds out validation examples from the training split and selects checkpoints by validation accuracy; test predictions are written only for the validation-selected checkpoint. A replacement job has been submitted.
 
 Follow-up audit found that the inherited implementation seeded hidden states with absolute coordinates, omitted the paper's persistent state pool, used hard state clipping instead of an overflow regularizer, and let evaluation copy metrics from JSON files. The current code removes coordinate seeding, adds state-pool training and overflow regularization, writes prediction artifacts, and makes `eval/` compute accuracy against held-out labels.
 

@@ -20,6 +20,8 @@ WEIGHT_DECAY="${WEIGHT_DECAY:-0.1}"
 POOL_SIZE="${POOL_SIZE:-1024}"
 RESET_PROB="${RESET_PROB:-0.1}"
 OVERFLOW_WEIGHT="${OVERFLOW_WEIGHT:-0.001}"
+VALIDATION_SIZE="${VALIDATION_SIZE:-1000}"
+OUT_DIR="${OUT_DIR:-checkpoints/pointmnist_npa}"
 RESUME="${RESUME:-}"
 EPOCH_OFFSET="${EPOCH_OFFSET:-0}"
 RESUME_ARGS=()
@@ -44,8 +46,13 @@ python method/train_pointmnist.py \
   --pool-size "${POOL_SIZE}" \
   --reset-prob "${RESET_PROB}" \
   --overflow-weight "${OVERFLOW_WEIGHT}" \
+  --validation-size "${VALIDATION_SIZE}" \
   --epoch-offset "${EPOCH_OFFSET}" \
-  --out-dir checkpoints/pointmnist_npa \
+  --out-dir "${OUT_DIR}" \
   "${RESUME_ARGS[@]}"
 
-bash scripts/evaluate.sh
+bash scripts/evaluate.sh \
+  --n-points "${N_POINTS}" \
+  --test-size "${TEST_SIZE}" \
+  --npa-metrics "${OUT_DIR}/metrics.json" \
+  --npa-predictions "${OUT_DIR}/predictions.npz"

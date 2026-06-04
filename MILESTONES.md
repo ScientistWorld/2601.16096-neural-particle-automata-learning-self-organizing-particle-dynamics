@@ -1,6 +1,6 @@
 # Reproduction Milestones
 
-**Current: core_claim_plus**
+**Current: core_claim**
 
 ## Progress Log
 
@@ -51,5 +51,11 @@
 - The fixed NPA reached 93.3% prediction-based accuracy, compared with 61.8% for the PointNet-style baseline, at the paper's 512-particle setting.
 - `python validate.py --compare` passed in the compute container; scoring, import separation, output-based evaluation, and shared-path checks all pass.
 
+### [2026-06-04 14:40] - core_claim
+- Continuation audit found that `method/train_pointmnist.py` selected the saved checkpoint using test-set accuracy.
+- Fixed training to select checkpoints on a validation split carved only from the training data, while test accuracy and predictions are computed only for reporting the validation-selected checkpoint.
+- Updated orchestration scripts so standalone evaluation uses packaged artifacts, method/baseline scripts evaluate explicit output directories, and `scripts/reproduce.sh` no longer tries to download data on compute nodes.
+- Submitted a fresh 512-point validation-selected training run; `core_claim_plus` will be restored only after clean job results are available.
+
 ## Stop Justification
-- Completed at milestone `core_claim_plus`.
+- Continuing after audit; previous `core_claim_plus` score was test-selected and is being replaced.

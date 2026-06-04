@@ -22,6 +22,21 @@ def load_npz(path: str | Path) -> TensorDataset:
     return TensorDataset(x, y)
 
 
+def split_train_validation(dataset: Dataset, validation_size: int, seed: int) -> tuple[Dataset, Dataset | None]:
+    """Create a deterministic validation split from training data only."""
+    if validation_size <= 0:
+        return dataset, None
+    validation_size = min(validation_size, max(len(dataset) - 1, 0))
+    if validation_size == 0:
+        return dataset, None
+    rng = np.random.default_rng(seed)
+    indices = np.arange(len(dataset))
+    rng.shuffle(indices)
+    val_indices = indices[:validation_size].tolist()
+    train_indices = indices[validation_size:].tolist()
+    return torch.utils.data.Subset(dataset, train_indices), torch.utils.data.Subset(dataset, val_indices)
+
+
 class IndexedTensorDataset(Dataset):
     def __init__(self, base: Dataset) -> None:
         self.base = base
@@ -90,6 +105,7 @@ def main() -> None:
     parser.add_argument("--pool-size", type=int, default=1024)
     parser.add_argument("--reset-prob", type=float, default=0.1)
     parser.add_argument("--overflow-weight", type=float, default=1e-3)
+    parser.add_argument("--validation-size", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--resume", default=None, help="Optional checkpoint path to continue training from.")
     parser.add_argument("--epoch-offset", type=int, default=0, help="Epoch number offset for resumed runs.")
@@ -106,6 +122,7 @@ def main() -> None:
         train_ds = torch.utils.data.Subset(train_ds, list(range(min(args.train_size, len(train_ds)))))
     if args.test_size:
         test_ds = torch.utils.data.Subset(test_ds, list(range(min(args.test_size, len(test_ds)))))
+    train_ds, val_ds = split_train_validation(train_ds, args.validation_size, args.seed)
 
     train_loader = DataLoader(
         IndexedTensorDataset(train_ds),
@@ -114,6 +131,9 @@ def main() -> None:
         num_workers=2,
         pin_memory=True,
     )
+    val_loader = None
+    if val_ds is not None:
+        val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, num_workers=2, pin_memory=True)
     test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False, num_workers=2, pin_memory=True)
 
     model = NPAClassifier(channels=args.channels, hidden=args.hidden, eps=args.eps).to(device)
@@ -167,29 +187,52 @@ def main() -> None:
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             state_pool[pool_idx] = final_state.detach().cpu()
-        acc, mse = evaluate(model, test_loader, steps=args.eval_steps, device=device)
-        row = {"epoch": reported_epoch, "test_accuracy": acc, "test_l2_mse": mse}
+        selection_loader = val_loader if val_loader is not None else test_loader
+        selection_acc, selection_mse = evaluate(model, selection_loader, steps=args.eval_steps, device=device)
+        test_acc, test_mse = evaluate(model, test_loader, steps=args.eval_steps, device=device)
+        row = {
+            "epoch": reported_epoch,
+            "selection_accuracy": selection_acc,
+            "selection_l2_mse": selection_mse,
+            "test_accuracy": test_acc,
+            "test_l2_mse": test_mse,
+        }
+        if val_loader is not None:
+            row["val_accuracy"] = selection_acc
+            row["val_l2_mse"] = selection_mse
         history.append(row)
         print(json.dumps(row), flush=True)
         current = {
-            "test_accuracy": acc,
-            "test_l2_mse": mse,
+            "selection_accuracy": selection_acc,
+            "selection_l2_mse": selection_mse,
+            "test_accuracy": test_acc,
+            "test_l2_mse": test_mse,
             "parameter_count": count_parameters(model),
             "n_points": args.n_points,
             "eval_steps": args.eval_steps,
             "train_examples": len(train_ds),
+            "validation_examples": 0 if val_ds is None else len(val_ds),
             "test_examples": len(test_ds),
             "pool_size": pool_size,
             "reset_prob": args.reset_prob,
             "best_epoch": reported_epoch,
         }
-        if best_metrics is None or acc > best_metrics["test_accuracy"]:
+        if val_loader is not None:
+            current["val_accuracy"] = selection_acc
+            current["val_l2_mse"] = selection_mse
+        previous_selection = None if best_metrics is None else best_metrics.get(
+            "selection_accuracy", best_metrics.get("val_accuracy", best_metrics.get("test_accuracy", -1.0))
+        )
+        if best_metrics is None or selection_acc > previous_selection:
             best_metrics = current
             torch.save({"model": model.state_dict(), "args": vars(args), "metrics": current}, out_dir / "model.pt")
             evaluate(model, test_loader, steps=args.eval_steps, device=device, predictions_path=out_dir / "predictions.npz")
 
     assert best_metrics is not None
-    metrics = best_metrics | {"final_test_accuracy": history[-1]["test_accuracy"]}
+    metrics = best_metrics | {
+        "final_selection_accuracy": history[-1]["selection_accuracy"],
+        "final_test_accuracy": history[-1]["test_accuracy"],
+    }
     with (out_dir / "metrics.json").open("w") as f:
         json.dump(metrics, f, indent=2)
 

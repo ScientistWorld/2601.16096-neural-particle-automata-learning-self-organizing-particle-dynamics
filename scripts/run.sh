@@ -28,23 +28,22 @@ python method/train_pointmnist.py \
   --n-points 512 \
   --train-size 10000 \
   --test-size 2000 \
-  --epochs 6 \
+  --epochs 12 \
   --batch-size 4 \
   --steps-min 12 \
   --steps-max 24 \
   --eval-steps 24 \
   --pool-size 1024 \
   --reset-prob 0.25 \
-  --lr 0.0001 \
-  --resume checkpoints/pointmnist_npa_512_corrected/model.pt \
-  --epoch-offset 8 \
-  --out-dir checkpoints/pointmnist_npa_512_corrected
+  --validation-size 1000 \
+  --lr 0.001 \
+  --out-dir checkpoints/pointmnist_npa_512_valselected
 
 bash scripts/evaluate.sh \
   --n-points 512 \
   --test-size 2000 \
-  --npa-metrics checkpoints/pointmnist_npa_512_corrected/metrics.json \
-  --npa-predictions checkpoints/pointmnist_npa_512_corrected/predictions.npz \
+  --npa-metrics checkpoints/pointmnist_npa_512_valselected/metrics.json \
+  --npa-predictions checkpoints/pointmnist_npa_512_valselected/predictions.npz \
   --baseline-metrics checkpoints/pointmnist_pointnet_512_corrected/metrics.json \
   --baseline-predictions checkpoints/pointmnist_pointnet_512_corrected/predictions.npz
 

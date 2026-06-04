@@ -1,6 +1,8 @@
 # IMPORTANT: Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends. Sleeping blocks the entire pipeline.
-action: done
-milestone: core_claim_plus
-notes: "Corrected NPA PointMNIST reproduction is packaged and validated. Final scored 512-point run reaches 93.3% accuracy versus 61.8% PointNet-style baseline with 28.186k parameters; python validate.py --compare passes."
+action: submit
+gpus: 1
+test: false
+milestone: core_claim
+notes: "Audit found prior 512-point checkpoint was selected on test accuracy. This job retrains 512-point NPA from scratch with a 1000-example validation split from training data, scores the validation-selected checkpoint on the held-out test subset, and reruns validate.py --compare."
