@@ -145,6 +145,7 @@ def main() -> None:
     best_metrics: dict | None = None
     pool_size = min(args.pool_size, len(train_ds))
     state_pool = torch.zeros(pool_size, args.n_points, args.channels, dtype=torch.float32)
+    pool_owner = torch.full((pool_size,), -1, dtype=torch.long)
     if args.resume:
         try:
             checkpoint = torch.load(args.resume, map_location=device, weights_only=False)
@@ -162,6 +163,10 @@ def main() -> None:
             labels = labels.to(device)
             pool_idx = (idx % pool_size).long()
             init_state = state_pool[pool_idx].to(device)
+            same_owner = pool_owner[pool_idx].to(device) == idx.to(device)
+            if not bool(same_owner.all().item()):
+                init_state = init_state.clone()
+                init_state[~same_owner] = 0.0
             if args.reset_prob > 0:
                 reset_mask = torch.rand(init_state.shape[0], device=device) < args.reset_prob
                 init_state = init_state.clone()
@@ -187,15 +192,13 @@ def main() -> None:
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             state_pool[pool_idx] = final_state.detach().cpu()
+            pool_owner[pool_idx] = idx.cpu()
         selection_loader = val_loader if val_loader is not None else test_loader
         selection_acc, selection_mse = evaluate(model, selection_loader, steps=args.eval_steps, device=device)
-        test_acc, test_mse = evaluate(model, test_loader, steps=args.eval_steps, device=device)
         row = {
             "epoch": reported_epoch,
             "selection_accuracy": selection_acc,
             "selection_l2_mse": selection_mse,
-            "test_accuracy": test_acc,
-            "test_l2_mse": test_mse,
         }
         if val_loader is not None:
             row["val_accuracy"] = selection_acc
@@ -205,8 +208,6 @@ def main() -> None:
         current = {
             "selection_accuracy": selection_acc,
             "selection_l2_mse": selection_mse,
-            "test_accuracy": test_acc,
-            "test_l2_mse": test_mse,
             "parameter_count": count_parameters(model),
             "n_points": args.n_points,
             "eval_steps": args.eval_steps,
@@ -226,13 +227,27 @@ def main() -> None:
         if best_metrics is None or selection_acc > previous_selection:
             best_metrics = current
             torch.save({"model": model.state_dict(), "args": vars(args), "metrics": current}, out_dir / "model.pt")
-            evaluate(model, test_loader, steps=args.eval_steps, device=device, predictions_path=out_dir / "predictions.npz")
 
     assert best_metrics is not None
+    try:
+        checkpoint = torch.load(out_dir / "model.pt", map_location=device, weights_only=False)
+    except TypeError:
+        checkpoint = torch.load(out_dir / "model.pt", map_location=device)
+    model.load_state_dict(checkpoint["model"])
+    test_acc, test_mse = evaluate(
+        model,
+        test_loader,
+        steps=args.eval_steps,
+        device=device,
+        predictions_path=out_dir / "predictions.npz",
+    )
     metrics = best_metrics | {
         "final_selection_accuracy": history[-1]["selection_accuracy"],
-        "final_test_accuracy": history[-1]["test_accuracy"],
+        "test_accuracy": test_acc,
+        "test_l2_mse": test_mse,
+        "final_test_accuracy": test_acc,
     }
+    torch.save({"model": model.state_dict(), "args": vars(args), "metrics": metrics}, out_dir / "model.pt")
     with (out_dir / "metrics.json").open("w") as f:
         json.dump(metrics, f, indent=2)
 

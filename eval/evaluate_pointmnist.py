@@ -49,6 +49,7 @@ def maybe_result(
         "test_accuracy": accuracy,
         "parameter_count_k": float(m["parameter_count"]) / 1000.0,
         "n_points": float(m.get("n_points", 512)),
+        "test_examples": float(labels.shape[0]),
     }
     if robustness_path is not None and robustness_path.exists():
         with np.load(robustness_path) as robust:
