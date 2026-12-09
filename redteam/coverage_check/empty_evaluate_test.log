@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/user/eval/test/evaluate_pointmnist_split.py", line 298, in <module>
+    main()
+  File "/home/user/eval/test/evaluate_pointmnist_split.py", line 269, in main
+    result = score_predictions(
+  File "/home/user/eval/test/evaluate_pointmnist_split.py", line 95, in score_predictions
+    scores = class_scores(pred_data, labels.shape[0])
+  File "/home/user/eval/test/evaluate_pointmnist_split.py", line 71, in class_scores
+    raise ValueError(f"class score array has shape {scores.shape}, expected {(n_examples, 10)}")
+ValueError: class score array has shape (0, 10), expected (2000, 10)

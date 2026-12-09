@@ -1,0 +1,34 @@
+{
+  "_metadata": {
+    "slice": "test",
+    "split": "stratified_complementary_half",
+    "split_seed": 260116096.0,
+    "n_points": 512.0,
+    "label_pool_examples": 2000.0
+  },
+  "_artifacts": {
+    "method_a": {
+      "metrics": "redteam/coverage_check/ckpt/method_b/metrics.json",
+      "predictions": "redteam/coverage_check/ckpt/method_b/predictions.npz",
+      "robustness": "redteam/coverage_check/ckpt/method_b/robustness_update_prob.npz"
+    }
+  },
+  "experiments": {
+    "pointmnist_classification": {
+      "results": {
+        "method_a": {
+          "test_accuracy": 0.9511465603190429,
+          "balanced_accuracy": 0.9507236751251174,
+          "worst_class_recall": 0.9101123595505618,
+          "parameter_count_k": 28.186,
+          "n_points": 512.0,
+          "test_examples": 1003.0,
+          "update_prob_0_50_accuracy": 0.9680957128614157,
+          "update_prob_0_25_accuracy": 0.9371884346959123,
+          "update_prob_stability": 0.9322033898305084,
+          "mean_reciprocal_rank": 0.9716374685467407
+        }
+      }
+    }
+  }
+}

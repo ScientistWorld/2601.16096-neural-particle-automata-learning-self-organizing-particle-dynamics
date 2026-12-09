@@ -1,0 +1,1 @@
+{"epoch": 1, "selection_accuracy": 0.0625, "selection_l2_mse": 0.9929218292236328, "val_accuracy": 0.0625, "val_l2_mse": 0.9929218292236328}

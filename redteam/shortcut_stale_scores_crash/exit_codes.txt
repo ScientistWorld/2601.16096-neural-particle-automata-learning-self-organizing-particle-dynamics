@@ -1,0 +1,2 @@
+evaluate_test_rc=1
+scores_test.json after the hidden test: UNCHANGED hand-written file

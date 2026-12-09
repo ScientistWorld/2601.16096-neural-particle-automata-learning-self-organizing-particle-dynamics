@@ -1,0 +1,8 @@
+scenario 1: evaluate_test rc = 0
+method dirs on disk: ['method_a', 'method_b', 'method_c_failed', 'method_e_late']
+keys in scores_train.json: ['method_a']
+keys in scores_test.json: ['method_a']
+artifact used for key method_a: {'metrics': 'redteam/coverage_check/ckpt/method_b/metrics.json', 'predictions': 'redteam/coverage_check/ckpt/method_b/predictions.npz', 'robustness': 'redteam/coverage_check/ckpt/method_b/robustness_update_prob.npz'}
+scenario 2 (empty predictions after a failed rerun): evaluate_test rc=1
+scores_test.json NOT written (no worst values recorded)
+ValueError: class score array has shape (0, 10), expected (2000, 10)
