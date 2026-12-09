@@ -2,7 +2,7 @@
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
 action: submit
-gpus: 0
-test: true
+gpus: 2
+test: false
 milestone: core_claim_plus
-notes: "Redteam job 1 (CPU): artifact-rewrite shortcuts, coverage/failed-run checks, 10k brute-force kNN, CPU smoke of training wrappers"
+notes: "Redteam job 2 (2 GPUs): 3 fresh reference seeds, less-training / few-steps weaker variants, more-training / rollout-consensus better variants, tiny NPA, 60k brute-force kNN"

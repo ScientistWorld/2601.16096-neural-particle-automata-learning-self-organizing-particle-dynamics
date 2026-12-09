@@ -44,6 +44,7 @@ def main() -> None:
     parser.add_argument("--end", type=int, default=60000)
     parser.add_argument("--chunk", type=int, default=1000)
     parser.add_argument("--max-minutes", type=float, default=150.0)
+    parser.add_argument("--workers", type=int, default=0, help="0 = all available cores minus 3")
     args = parser.parse_args()
 
     out = Path(args.out_dir)
@@ -57,7 +58,8 @@ def main() -> None:
         workers = len(os.sched_getaffinity(0))
     except AttributeError:
         workers = os.cpu_count() or 1
-    workers = max(1, workers)
+    # leave cores for concurrently running GPU training processes
+    workers = max(1, workers - 3) if args.workers <= 0 else args.workers
     t0 = time.time()
     print(f"generating {len(jobs)} chunks with {workers} worker(s)", flush=True)
     done = 0
