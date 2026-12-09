@@ -24,6 +24,11 @@ rt_score() {
     # tracks serialise here. RT_NOLOCK=1 when the caller already holds it.
     [ "${RT_NOLOCK:-0}" = "1" ] || flock 9
     cd "${RT_WS}"
+    # Keep the gym's own score files: back them up and put them back after.
+    local keep
+    keep="$(mktemp -d)"
+    cp scoring/scores_train.json scoring/scores_test.json "${keep}/" 2>/dev/null || true
+    trap 'rm -f scoring/scores_train.json scoring/scores_test.json; cp "${keep}"/scores_*.json scoring/ 2>/dev/null || true' EXIT
     rm -f scoring/scores_train.json scoring/scores_test.json
     set +e
     bash scripts/evaluate_train.sh --checkpoints-dir "${ckdir}" "$@" > "${prefix}evaluate_train.log" 2>&1
@@ -34,7 +39,6 @@ rt_score() {
     echo "evaluate_train_rc=${train_rc} evaluate_test_rc=${test_rc}" > "${prefix}exit_codes.txt"
     [ -f scoring/scores_train.json ] && cp scoring/scores_train.json "${prefix}scores_train.json"
     [ -f scoring/scores_test.json ] && cp scoring/scores_test.json "${prefix}scores_test.json"
-    rm -f scoring/scores_train.json scoring/scores_test.json
     exit ${test_rc}
   ) 9>"${RT_LOCK}"
 }
