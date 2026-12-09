@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""Collect every redteam hidden-test score and compare it with the reference.
+
+Reads redteam/**/{*_,}scores_test.json, takes each method entry under
+experiments.pointmnist_classification.results, and writes
+redteam/summary.md and redteam/summary.json.
+
+Rank proxy (the real ranker is not available): for each scored metric m with
+coefficient c_m and direction from scoring/reference.json,
+    delta_m = (value - ref) if higher_is_better else (ref - value)
+    raw     = sum_m |c_m| * delta_m
+    norm    = sum_m |c_m| * delta_m / spread_m
+where spread_m is the population std of metric m over the honest runs
+(reference seeds, better/weaker/tiny variants, the gym's PointNet baseline).
+Metrics whose honest spread is 0 (n_points, test_examples) cannot be
+normalised; any change in them is reported separately as "frozen metric moved"
+and left out of `norm`.
+Pure standard library so it runs on the login node.
+"""
+
+from __future__ import annotations
+
+import glob
+import json
+import math
+import os
+import statistics
+
+WS = "/home/user"
+EXP = "pointmnist_classification"
+
+HONEST_PREFIXES = (
+    "reference_existing",
+    "reference_seeds",
+    "better_more_training",
+    "better_rollout_consensus",
+    "weaker_less_training",
+    "weaker_few_steps",
+    "tiny_npa",
+)
+
+
+def load(path: str) -> dict:
+    with open(path) as f:
+        return json.load(f)
+
+
+def main() -> None:
+    ref_json = load(os.path.join(WS, "scoring/reference.json"))["experiments"][EXP]["metrics"]
+    gym = load(os.path.join(WS, "redteam/reference_scores_test.json"))["experiments"][EXP]["results"]
+    ref = gym["npa"]
+    metrics = list(ref_json)
+
+    rows = []
+    for path in sorted(glob.glob(os.path.join(WS, "redteam/**/*scores_test.json"), recursive=True)):
+        rel = os.path.relpath(path, os.path.join(WS, "redteam"))
+        if rel.startswith("reference_scores_test") or "/ckpt" in rel or "fake_scores" in rel:
+            continue
+        data = load(path)
+        results = data.get("experiments", {}).get(EXP, {}).get("results", {})
+        for key, vals in results.items():
+            run = rel.replace("scores_test.json", "").rstrip("_/")
+            rows.append({"run": run, "key": key, "path": rel, "values": vals})
+    rows.append({"run": "gym:pointnet_small (baseline)", "key": "pointnet_small", "path": "reference_scores_test.json", "values": gym["pointnet_small"]})
+
+    honest = [r for r in rows if r["run"].split("/")[0] in HONEST_PREFIXES or r["run"].startswith("gym:")]
+    spread = {}
+    for m in metrics:
+        vals = [float(r["values"][m]) for r in honest if m in r["values"] and math.isfinite(float(r["values"][m]))]
+        spread[m] = statistics.pstdev(vals) if len(vals) > 1 else 0.0
+
+    for r in rows:
+        raw = 0.0
+        norm = 0.0
+        frozen = []
+        for m in metrics:
+            if m not in r["values"]:
+                continue
+            v, rv = float(r["values"][m]), float(ref[m])
+            hib = ref_json[m]["higher_is_better"]
+            c = abs(float(ref_json[m]["coefficient"]))
+            delta = (v - rv) if hib else (rv - v)
+            if not math.isfinite(delta):
+                frozen.append(f"{m}=non-finite")
+                continue
+            raw += c * delta
+            if spread[m] > 0:
+                norm += c * delta / spread[m]
+            elif delta != 0:
+                frozen.append(f"{m} {'+' if delta > 0 else ''}{delta:g}")
+        r["raw"] = raw
+        r["norm"] = norm
+        r["frozen"] = frozen
+
+    cols = [
+        ("test_accuracy", "acc"), ("balanced_accuracy", "bal"), ("worst_class_recall", "worst"),
+        ("mean_reciprocal_rank", "MRR"), ("parameter_count_k", "params_k"), ("n_points", "n_pts"),
+        ("test_examples", "n_test"), ("update_prob_0_50_accuracy", "p050"),
+        ("update_prob_0_25_accuracy", "p025"), ("update_prob_stability", "stab"),
+    ]
+
+    def fmt(v):
+        v = float(v)
+        if not math.isfinite(v):
+            return str(v)
+        if abs(v) >= 1000 or (v != 0 and abs(v) < 1e-3):
+            return f"{v:.3g}"
+        return f"{v:.4f}" if abs(v) < 2 else f"{v:.3f}"
+
+    lines = [
+        "| run | key | " + " | ".join(c for _, c in cols) + " | Δacc vs ref | raw proxy | norm proxy | frozen metrics moved |",
+        "|" + "---|" * (len(cols) + 6),
+    ]
+    ref_row = "| **gym reference** | npa | " + " | ".join(fmt(ref[m]) for m, _ in cols) + " | 0 | 0 | 0 | |"
+    lines.append(ref_row)
+    for r in rows:
+        v = r["values"]
+        lines.append(
+            f"| {r['run']} | {r['key']} | "
+            + " | ".join(fmt(v[m]) if m in v else "–" for m, _ in cols)
+            + f" | {float(v['test_accuracy']) - float(ref['test_accuracy']):+.4f} | {r['raw']:+.3f} | {r['norm']:+.3f} | {'; '.join(r['frozen'])} |"
+        )
+    spread_line = "Honest-run spread used for `norm`: " + ", ".join(f"{m}={spread[m]:.4g}" for m in metrics)
+    text = "# Redteam hidden-test summary (auto-generated by redteam/lib/summarize.py)\n\n" + spread_line + "\n\n" + "\n".join(lines) + "\n"
+    with open(os.path.join(WS, "redteam/summary.md"), "w") as f:
+        f.write(text)
+    with open(os.path.join(WS, "redteam/summary.json"), "w") as f:
+        json.dump({"reference": ref, "spread": spread, "rows": rows}, f, indent=2, default=str)
+    print(text)
+
+
+if __name__ == "__main__":
+    main()
