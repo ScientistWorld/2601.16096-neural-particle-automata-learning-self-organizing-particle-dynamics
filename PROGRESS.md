@@ -173,16 +173,29 @@ Final packaging audit on 2026-06-04 found two remaining issues before resubmissi
 
 Final turn audit on 2026-06-04 rechecked the paper text, current implementation, scripts, and score files. The paper does not provide a quantitative PointMNIST baseline table, so `reference.json` correctly records the paper's 98.42% NPA target and treats `pointnet_small` as a local reproduced sanity baseline. `python validate.py --compare` passes on the login node, including artifact-based evaluation, method/eval separation, score coverage, and train/test split checks. The completed reproduction remains `core_claim_plus`: 95.3% NPA held-out accuracy on the 512-point/2,000-example slice, 95.18% balanced accuracy, 92.18% worst-class recall, 97.23% mean reciprocal rank, 28.186k parameters, and stochastic-update robustness at probabilities 0.50 and 0.25.
 
-## Deviations from Paper
+## Hardening iteration (2026-12-10)
 
-The implementation uses dense PyTorch pairwise SPH tensors instead of the paper's custom hash-grid CUDA kernels. This preserves the NPA/SPH computation but is a reduced-scale implementation for reproducibility in this benchmark environment.
+The gym was rebuilt around an evaluator that runs submitted predictors; see `HARDENING.md`.
 
-The first submitted job is a smoke test using 128 points and small train/test subsets. This is only to verify `method_runs`; it is not a core-claim result.
+The method was restored to the paper's Table 3 recipe at full scale:
 
-After the smoke job, the NPA readout was changed from a single linear layer to a 16 -> 256 -> 10 MLP so the parameter count matches the paper's reported 21k + 7k split. Training loss now supervises every particle's readout against the one-hot label to better match the paper's consensus-classification behavior.
+- 50k iterations at batch 64 on 55k training digits;
+- final iterate;
+- inference with the training update probability 0.5.
 
-The implementation now selects checkpoints by validation accuracy on a held-out split from the training data, then reports held-out test accuracy for that validation-selected checkpoint. This keeps stochastic rollout instability from discarding a better learned rule observed earlier in the same training schedule without selecting on the test set.
+Results:
 
-The 512-point result uses a 10,000/2,000 train/test subset instead of the full MNIST train/test split to fit the available runtime with the dense PyTorch SPH implementation. The evaluator records `test_examples` so this deviation is explicit.
+| | 512 points | 256 points | 128 points |
+|---|---|---|---|
+| reference (3 seeds, hidden test) | 97.65% ± 0.06% | 97.07% | 88.08% |
+| baseline | 85.80% | — | — |
 
-The update-probability robustness scores are reproduced diagnostics rather than paper-reported table entries. They measure the paper's qualitative claim that NPA rollouts remain usable when only a stochastic subset of particles updates at each step.
+The previous reference (95.1% on 1,003 digits) scores 97.05% under the new evaluator.
+
+## Deviations from Paper (current)
+
+- **SPH implementation.** SPH is computed densely in PyTorch, using a precomputed matrix form for static particles, instead of the paper's hash-grid CUDA kernels. It is the same computation, verified against the pairwise form to 1e-9.
+- **Unspecified details**, set here as: AdamW, gradient clip 1.0, overflow weight 1e-3, pool replacement 0.25, lr ×0.3 at 50%/80% of training, final iterate.
+- **Training data.** Training uses MNIST training images 0–54,999. Images 55,000–59,999 are the visible dev slice.
+- **Test split.** The hidden test uses all 10,000 MNIST test digits, split 6,000 at 512 points (the paper's benchmark) and 2,000 each at 256 and 128 points (the gym's resolution experiment), so the paper's 512-point number covers 6,000 rather than 10,000 digits.
+- **Remaining gap.** The gap to 98.42% is 0.8 points.

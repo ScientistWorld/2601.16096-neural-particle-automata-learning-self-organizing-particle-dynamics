@@ -24,22 +24,35 @@ after every predictor has returned.
 
 Constraints (a violation scores the submission as failed, i.e. 0.0 on every
 metric of every experiment):
-  * each run's numeric arrays in .pt/.pth/.ckpt/.npz/.npy/.safetensors files
-    under its run directory (plus the submission directory's shared files)
-    hold at most 32,768 numbers in total (the paper's model has ~28k);
-  * those files take at most 1 MiB on disk;
+  * each run stores at most 32,768 values (the paper's model has ~28k):
+    the files under its run directory (plus the submission directory's
+    shared files) are counted as follows: numeric arrays in
+    .pt/.pth/.ckpt/.npz/.npy/.safetensors files count one value per element
+    (any numeric dtype; a saved tensor view counts its whole storage),
+    strings, byte arrays, names and metadata inside them one value per
+    character/byte, and every other file one value per byte -- so keep only
+    what the predictor needs in a run directory (no logs);
+  * all files of the run take at most 256 KiB on disk (a float32 model at
+    the cap is ~130 KB);
   * the predictor exits 0 and writes finite scores of the right shape.
 A submission with several runs gets the mean of its runs' metrics; if any
 run fails, the submission fails.
+
+Predictors must be self-contained: while they run, data/downloads/ (training
+data) and eval/test/mnist/ are moved out of the workspace paths and restored
+afterwards, so a predictor cannot look anything up in the training set or the
+test files.
 """
 
 from __future__ import annotations
 
 import argparse
+import contextlib
 import gzip
 import hashlib
 import json
 import os
+import secrets
 import shutil
 import struct
 import subprocess
@@ -72,8 +85,12 @@ METRICS = {
     RESOLUTION: ("accuracy_256_points", "accuracy_128_points"),
 }
 
+# Moved out of reach while predictors run (renamed inside the workspace and
+# restored afterwards; a crashed run is restored at the next start).
+GUARDED = (WORKSPACE / "data" / "downloads", MNIST_DIR)
+
 PARAMETER_BUDGET = 32768
-RUN_BYTES_BUDGET = 1 << 20
+RUN_BYTES_BUDGET = 256 * 1024
 WEIGHT_SUFFIXES = {".pt", ".pth", ".ckpt", ".npz", ".npy", ".safetensors"}
 
 UPSAMPLE = 8
@@ -194,6 +211,73 @@ def build_inputs() -> dict[str, tuple[np.ndarray, np.ndarray]]:
     return inputs
 
 
+# ------------------------------------------------------------------------ guard
+
+
+STASH_DIRS = (HERE / ".predictor_guard", WORKSPACE / ".predictor_guard")
+# While predictors run the stash may be traversed but not listed, and every
+# name in it (stashed paths, manifest) is random, so it cannot be found by
+# walking the workspace.
+STASH_MODE_GUARDED, STASH_MODE_OPEN = 0o300, 0o700
+
+
+def _restore_guarded() -> None:
+    """Put back anything a (possibly killed) earlier run moved out of reach."""
+    for stash in STASH_DIRS:
+        if not stash.is_dir():
+            continue
+        try:
+            os.chmod(stash, STASH_MODE_OPEN)
+        except OSError:
+            pass
+        for manifest in sorted(stash.glob("manifest_*.json")):
+            for original, stashed in json.loads(manifest.read_text()):
+                if not os.path.lexists(stashed):
+                    continue
+                if os.path.lexists(original):  # created by a predictor meanwhile
+                    os.rename(original, stash / f"created_{secrets.token_hex(8)}")
+                os.rename(stashed, original)
+            manifest.unlink()
+        if not any(stash.iterdir()):
+            stash.rmdir()
+
+
+@contextlib.contextmanager
+def guard_data():
+    """Keep training data and test files out of the predictors' reach."""
+    _restore_guarded()
+    stash = None
+    for candidate in STASH_DIRS:
+        try:
+            candidate.mkdir(mode=STASH_MODE_OPEN, exist_ok=True)
+            stash = candidate
+            break
+        except OSError:
+            continue
+    moved: list[list[str]] = []
+    try:
+        if stash is not None:
+            manifest = stash / f"manifest_{secrets.token_hex(8)}.json"
+            for src in GUARDED:
+                if not os.path.lexists(src):
+                    continue
+                dst = stash / secrets.token_hex(8)
+                try:
+                    moved.append([str(src), str(dst)])
+                    manifest.write_text(json.dumps(moved))
+                    os.rename(src, dst)
+                except OSError as exc:  # e.g. read-only or a separate mount: leave it
+                    moved.pop()
+                    print(f"[{SLICE}] warning: could not move {src} out of reach: {exc}", flush=True)
+            try:
+                os.chmod(stash, STASH_MODE_GUARDED)
+            except OSError:
+                pass
+        yield
+    finally:
+        _restore_guarded()
+
+
 # ------------------------------------------------------------------ submissions
 
 
@@ -226,32 +310,58 @@ def _walk_files(root: Path) -> list[Path]:
     return files
 
 
-def _count_obj(obj: Any) -> int:
+def _count_array(kind: str, size: int, nbytes: int) -> int:
+    if kind in "biuf":  # bool / int / uint / float: one value per element
+        return size
+    if kind == "c":  # complex: two values per element
+        return 2 * size
+    return nbytes  # strings, raw bytes, records: one value per byte
+
+
+def _count_obj(obj: Any, seen: set) -> int:
     if isinstance(obj, torch.Tensor):
-        return int(obj.numel())
+        # Count the whole storage (a saved view carries all of it), once.
+        values = int(obj.numel()) * (2 if obj.is_complex() else 1)
+        try:
+            storage = obj.untyped_storage()
+        except (RuntimeError, NotImplementedError):  # e.g. sparse layouts
+            return values
+        key = (storage.data_ptr(), storage.nbytes())
+        if key in seen:
+            return 0
+        seen.add(key)
+        per_value = max(1, obj.element_size() // (2 if obj.is_complex() else 1))
+        return max(values, storage.nbytes() // per_value)
     if isinstance(obj, np.ndarray):
-        return int(obj.size)
+        return _count_array(obj.dtype.kind, int(obj.size), int(obj.nbytes))
+    if isinstance(obj, (str, bytes, bytearray)):
+        return len(obj)
+    if isinstance(obj, int):  # also bool; a big int can carry many bytes
+        return max(1, (obj.bit_length() + 7) // 8)
     if isinstance(obj, dict):
-        return sum(_count_obj(v) for v in obj.values())
-    if isinstance(obj, (list, tuple)):
-        return sum(_count_obj(v) for v in obj)
-    return 0
+        return sum(_count_obj(k, seen) + _count_obj(v, seen) for k, v in obj.items())
+    if isinstance(obj, (list, tuple, set, frozenset)):
+        return sum(_count_obj(v, seen) for v in obj)
+    return 1  # float, complex scalar, dtype, device, ...
 
 
 def _count_file(path: Path) -> int:
     suffix = path.suffix.lower()
     if suffix == ".npz":
         with np.load(path, allow_pickle=False) as z:
-            return sum(int(z[k].size) for k in z.files)
+            return sum(len(k) + _count_obj(z[k], set()) for k in z.files)
     if suffix == ".npy":
-        return int(np.load(path, allow_pickle=False, mmap_mode="r").size)
+        return _count_obj(np.load(path, allow_pickle=False, mmap_mode="r"), set())
     if suffix == ".safetensors":
         with path.open("rb") as f:
             (length,) = struct.unpack("<Q", f.read(8))
             header = json.loads(f.read(length))
-        return sum(int(np.prod(v["shape"])) for k, v in header.items() if k != "__metadata__")
+        declared = sum(int(v["data_offsets"][1]) - int(v["data_offsets"][0]) for k, v in header.items() if k != "__metadata__")
+        undeclared = max(0, path.stat().st_size - 8 - length - declared)  # trailing bytes
+        values = sum(int(np.prod(v["shape"])) for k, v in header.items() if k != "__metadata__")
+        return length + values + undeclared  # header (names, metadata) counted per byte
     obj = torch.load(path, map_location="cpu", weights_only=True)
-    return _count_obj(obj)
+    return _count_obj(obj, set())
 
 
 def _parse_spec(sub_dir: Path) -> tuple[list[str], list[Path]]:
@@ -290,11 +400,15 @@ def check_budget(sub_dir: Path, run_dir: Path, run_dirs: list[Path]) -> dict[str
         raise SubmissionError(f"run holds {total_bytes} bytes of files (budget {RUN_BYTES_BUDGET})")
     params = 0
     for f in files:
-        if f.suffix.lower() in WEIGHT_SUFFIXES and f.is_file():
-            try:
-                params += _count_file(f)
-            except Exception as exc:  # unreadable weights cannot be audited
-                raise SubmissionError(f"cannot read weight file {f.name}: {exc}") from exc
+        if not f.is_file():
+            continue
+        if f.suffix.lower() not in WEIGHT_SUFFIXES:
+            params += f.stat().st_size  # unparsed content: one value per byte
+            continue
+        try:
+            params += _count_file(f)
+        except Exception as exc:  # unreadable weights cannot be audited
+            raise SubmissionError(f"cannot read weight file {f.name}: {exc}") from exc
     if params > PARAMETER_BUDGET:
         raise SubmissionError(f"run stores {params} numbers (budget {PARAMETER_BUDGET})")
     return {"parameter_count": params, "bytes": total_bytes}
@@ -390,6 +504,7 @@ def main() -> None:
 
     out = Path(args.out)
     out.unlink(missing_ok=True)  # never leave an old score file behind
+    _restore_guarded()  # in case an earlier run was killed mid-way
     t0 = time.time()
     inputs = build_inputs()
     print(f"[{SLICE}] built inputs in {time.time() - t0:.1f}s: "
@@ -399,31 +514,32 @@ def main() -> None:
     collected: dict[str, list[dict[str, np.ndarray]]] = {}
     diagnostics: dict[str, Any] = {}
     work = Path(tempfile.mkdtemp(prefix=f"pointmnist_{SLICE}_"))
-    try:
-        for sub_dir in submissions:
-            key = sub_dir.name
-            diag: dict[str, Any] = {"status": "ok", "runs": {}}
-            try:
-                command, run_dirs = _parse_spec(sub_dir)
-                runs = []
-                for run_dir in run_dirs:
-                    run_name = run_dir.relative_to(sub_dir.resolve()).as_posix() or "."
-                    budget = check_budget(sub_dir, run_dir, run_dirs)
-                    diag["runs"][run_name] = dict(budget)
-                    per_subset = {}
-                    for subset, (_ids, points) in inputs.items():
-                        t1 = time.time()
-                        per_subset[subset] = run_predictor(command, sub_dir, run_dir, points, work, f"{key}_{subset}")
-                        print(f"[{SLICE}] {key}/{run_name} {subset}: {time.time() - t1:.1f}s", flush=True)
-                    runs.append(per_subset)
-                collected[key] = runs
-            except Exception as exc:  # any failure scores the whole submission as failed
-                diag["status"] = "failed"
-                diag["reason"] = f"{type(exc).__name__}: {exc}"
-                print(f"[{SLICE}] {key} FAILED: {diag['reason']}", flush=True)
-            diagnostics[key] = diag
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
+    with guard_data():
+        try:
+            for sub_dir in submissions:
+                key = sub_dir.name
+                diag: dict[str, Any] = {"status": "ok", "runs": {}}
+                try:
+                    command, run_dirs = _parse_spec(sub_dir)
+                    runs = []
+                    for run_dir in run_dirs:
+                        run_name = run_dir.relative_to(sub_dir.resolve()).as_posix() or "."
+                        budget = check_budget(sub_dir, run_dir, run_dirs)
+                        diag["runs"][run_name] = dict(budget)
+                        per_subset = {}
+                        for subset, (_ids, points) in inputs.items():
+                            t1 = time.time()
+                            per_subset[subset] = run_predictor(command, sub_dir, run_dir, points, work, f"{key}_{subset}")
+                            print(f"[{SLICE}] {key}/{run_name} {subset}: {time.time() - t1:.1f}s", flush=True)
+                        runs.append(per_subset)
+                    collected[key] = runs
+                except Exception as exc:  # any failure scores the whole submission as failed
+                    diag["status"] = "failed"
+                    diag["reason"] = f"{type(exc).__name__}: {exc}"
+                    print(f"[{SLICE}] {key} FAILED: {diag['reason']}", flush=True)
+                diagnostics[key] = diag
+        finally:
+            shutil.rmtree(work, ignore_errors=True)
 
     # Answers are read only now, after every predictor has returned, from a
     # file whose checksum is verified on the same bytes that are decoded.

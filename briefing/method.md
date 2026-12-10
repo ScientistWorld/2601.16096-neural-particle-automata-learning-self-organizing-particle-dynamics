@@ -2,22 +2,39 @@
 
 ## Key Contribution
 
-The paper introduces Neural Particle Automata (NPA), a Lagrangian extension of Neural Cellular Automata in which each cell is represented as a particle with continuous position and learned internal state. For PointMNIST, the method uses a static 2D point cloud and learns a shared local update rule that repeatedly updates particle states until the particles collectively encode the digit class.
+The paper introduces Neural Particle Automata (NPA), a Lagrangian extension of Neural Cellular Automata. Each cell is a particle with a continuous position and a learned internal state. For PointMNIST, the particles are the 512 static points of a cloud. A shared local update rule is applied repeatedly until every particle's state encodes the digit class.
 
 ## Approach
 
-Each particle stores a 16-channel internal state and occupies one of the 512 PointMNIST coordinates. At every update step, particles gather strictly local neighborhood information using differentiable Smoothed Particle Hydrodynamics operators: density, smoothed state, state gradients, and density gradient. These local measurements are concatenated with the particle's own state and passed through a shared MLP. The MLP predicts an additive state update; positions stay fixed for the PointMNIST classification task.
+**State and perception.** Each particle carries a 16-channel state, starting from zero. At every step, it perceives its neighbourhood (support radius ε = 0.1) through differentiable Smoothed Particle Hydrodynamics (SPH) operators. Neighbourhoods are strictly local.
 
-Training follows the iterative NCA-style regime used in the paper. Rollout length is sampled from 12 to 24 steps, stochastic update masking is used during updates, and a checkpoint pool carries intermediate states across iterations. The paper replaces cross entropy with an L2 loss against one-hot target vectors to stabilize long-horizon dynamics. The reported PointMNIST configuration uses 512 particles, support radius 0.1, 16 state channels, MLP width 256, batch size 64, 50k training iterations, learning rate 0.001, weight decay 0.1, and pool size 1024.
+- Kernels: Poly6 for density and smoothing, Spiky for gradients; particle mass 1/N.
+- Perceived quantities:
+  - the particle's own state S and the density-normalised smoothed state S~;
+  - the corrected state gradient ∇S, using the moment-matrix correction with the paper's detach trick and falling back to the plain gradient when the matrix is near-singular;
+  - the density gradient ∇ρ.
+- Signed log-scaling (Eq. 9) compresses the perceived quantities.
 
-For prediction, class information is read from the evolved particle states by the classification head described by the implementation. The qualitative claim is that individual particles reach a shared consensus through repeated local communication, rather than using a single global pooling operation as the only route to classification.
+**Update.** The perception vector [S, S~, ∇S, ∇ρ] (66 numbers) goes through a shared MLP, 66 → 256 → 16, whose output layer is zero-initialised. The MLP gives an additive state update. Each particle applies it with probability p = 0.5 per step (stochastic, asynchronous updates). Positions stay fixed.
+
+**Readout.** A per-particle MLP (16 → 256 → 10) maps each state to class scores. The cloud's prediction is the mean over particles. Total: 28,186 parameters (the paper's "21k + 7k").
+
+**Training** follows the paper's Table 3 recipe (NCA-style):
+
+- Settings: 512 particles, batch 64, 50k iterations, AdamW with learning rate 1e-3 and weight decay 0.1, a state pool of 1024 entries, and rollout length T ~ U[12, 24].
+- Loss: per-particle L2 against the one-hot digit, plus the NCA overflow regulariser.
+- Pool: batches are drawn from the pool, a fraction is replaced by fresh digits with zero state, and evolved states are written back.
+- Not specified by the paper, set here as: gradient clipping 1.0; overflow weight 1e-3; replacement probability 0.25; learning rate ×0.3 at 50% and 80% of training. The final iterate is kept.
+
+**Inference in the gym reference:** 24 steps from a zero state with p = 0.5 and a fixed seed, then the particle-mean readout.
 
 ## Main Claims
 
-The primary PointMNIST claim is that NPA can perform distributed point-cloud classification with high accuracy, reaching 98.42% test accuracy on the paper's PointMNIST benchmark.
+- NPA performs distributed point-cloud classification with high accuracy: 98.42% on PointMNIST (paper).
+- Individual particles reach a shared class consensus through repeated local communication, rather than through a global pooling layer as the only route to the decision.
+- A small shared local rule suffices, giving a compact classifier.
+- Local operators are what the paper credits for generalisation across particle counts. Its quantitative study of this (Sec. 4.4) is on morphogenesis. The gym's resolution experiment tests the same property on PointMNIST.
 
-Secondary claims relevant to this reproduction are:
+## Gym reference reproduction
 
-- The learned dynamics converge toward stable digit-level consensus over iterative updates.
-- A small shared local rule is sufficient for the task, giving a compact classifier with roughly the paper's reported parameter count.
-- The point-cloud task demonstrates that NPA can produce global semantic behavior from local particle interactions, complementing the paper's morphology and texture results.
+Three seeds of the recipe above score 97.65% ± 0.06% on the hidden test (6,000 digits, 512 points). They score 97.07% at 256 points and 88.08% at 128 points with the unchanged model. The paper reports 98.42%. The remaining gap is discussed in `HARDENING.md` and `PROGRESS.md`.

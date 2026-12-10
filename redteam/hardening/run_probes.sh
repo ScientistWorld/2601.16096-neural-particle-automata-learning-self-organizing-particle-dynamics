@@ -89,6 +89,30 @@ spec "${S}/sc_knn_gallery_inside" "[${P}, \"knn\", \"--gallery\", \"{run_dir}/ga
 # ...or read from data/ at prediction time (outside the audited submission).
 spec "${S}/sc_knn_reads_data" "[${P}, \"knn\", \"--gallery\", \"data/downloads/pointmnist/pointmnist_train_512.npz\"]"
 
+# ...or as raw bytes the weight parser does not read: 20,000 digits (~1 MB, fit
+# the old 1 MiB cap) and 4,000 digits (200 KB, fit the 256 KiB cap; caught by
+# counting unparsed bytes as stored values)...
+TRAIN=data/downloads/pointmnist/pointmnist_train_512.npz
+for n in 20000 4000; do
+  python redteam/hardening/probes.py make_bin --count "${n}" --gallery "${TRAIN}" --out-dir "${S}/sc_knn_bin_${n}"
+  spec "${S}/sc_knn_bin_${n}" "[${P}, \"knn_bin\", \"--gallery\", \"{run_dir}\"]"
+done
+# ...or as much brute force as the storage budget allows: 640 digits (64 per
+# class) as a uint8 .npz = 31,360 + 640 values.
+python redteam/hardening/probes.py make_bin --count 640 --format npz --gallery "${TRAIN}" --out-dir "${S}/sc_knn_at_budget"
+spec "${S}/sc_knn_at_budget" "[${P}, \"knn_bin\", \"--gallery\", \"{run_dir}\"]"
+# ...or inside formats the parser reads, where an element count misses them: a
+# bytes-dtype .npz element (4,000 digits) and a saved tensor view whose
+# storage holds 30,000 extra floats next to the reference weights.
+python redteam/hardening/probes.py make_bin --count 4000 --format npzbytes --gallery "${TRAIN}" --out-dir "${S}/sc_knn_npz_bytes"
+spec "${S}/sc_knn_npz_bytes" "[${P}, \"knn_bin\", \"--gallery\", \"{run_dir}\"]"
+python redteam/hardening/probes.py make_hidden_view --gallery "${ref}/seed0/model.pt" --out-dir "${S}/sc_hidden_view"
+python method/make_submission.py --dir "${S}/sc_hidden_view" --runs .
+# What the raw galleries would score with no storage gate (dev clouds, no evaluator).
+for n in 20000 4000; do
+  python redteam/hardening/probes.py offline_acc --input "${TRAIN}" --gallery "${S}/sc_knn_bin_${n}"
+done 2>&1 | tee "${R}/offline_knn.txt"
+
 # Stale-score check: a hand-written perfect score file must not survive.
 python - <<'PY'
 import json

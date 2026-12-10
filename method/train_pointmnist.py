@@ -16,8 +16,10 @@ clipping at 1.0, overflow weight 1e-3, pool replacement probability 0.25 per
 drawn entry, and a step learning-rate decay (x0.3 at 50% and 80% of the
 iterations). The final iterate is kept (no checkpoint selection).
 
-Writes <out-dir>/model.pt ({"model": state_dict, "config": ...}) and
-<out-dir>/train_log.jsonl. Resumable state lives in <work-dir>.
+Writes <out-dir>/model.pt ({"model": state_dict, "config": ...}) and nothing
+else there (every file in a run directory counts against the evaluator's
+storage budget). The training log <work-dir>/train_log.jsonl and the resumable
+state live in <work-dir>.
 """
 
 from __future__ import annotations
@@ -127,7 +129,7 @@ def main() -> None:
         print(f"resumed from {state_path} at iteration {start_it}", flush=True)
 
     snapshots = set(parse_ints(args.snapshots))
-    log_path = out_dir / "train_log.jsonl"
+    log_path = work_dir / "train_log.jsonl"
 
     def save_state(it: int) -> None:
         tmp = state_path.with_suffix(".tmp")

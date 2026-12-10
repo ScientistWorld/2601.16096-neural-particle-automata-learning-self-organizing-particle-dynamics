@@ -53,5 +53,15 @@
 - Added a generic artifact interface to the main evaluator so future methods can be scored under their own names without changing `eval/`.
 - Re-ran static compilation and `python validate.py --compare`; all checks pass.
 
+### [2026-12-10] - core_claim_plus (hardening)
+- Restored the paper's PointMNIST recipe at full scale (Table 3): 50k iterations, batch 64, 55k training digits, inference p = 0.5. The reference is the mean of 3 seeds.
+- Hidden test: 97.65% ± 0.06% at 512 points, 97.07% at 256 and 88.08% at 128, versus 85.80% for the baseline (paper: 98.42%).
+- Rebuilt evaluation around predictors run by the evaluator:
+  - computed storage budgets;
+  - a data guard;
+  - failure scores 0.0 everywhere;
+  - a dev slice drawn from MNIST training images.
+- Variant and shortcut probes are in `HARDENING.md`.
+
 ## Stop Justification
 - Completed at milestone `core_claim_plus`.

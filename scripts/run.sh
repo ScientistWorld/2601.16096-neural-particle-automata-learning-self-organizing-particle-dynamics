@@ -34,7 +34,7 @@ python data/prepare_pointmnist.py --device "${DEV0}" || die "data preparation"
 
 # 2. checks -----------------------------------------------------------------
 python method/check_sph_equivalence.py --device "${DEV0}" || die "SPH equivalence"
-if [ ! -f tmp/hardening/smoke.done ]; then
+if [ ! -f tmp/hardening/smoke_v2.done ]; then
   rm -rf tmp/hardening/smoke
   python method/train_pointmnist.py --seed 0 --device "${DEV0}" --iterations 40 --log-every 10 \
     --save-every 20 --monitor-every 40 --snapshots 20 \
@@ -45,7 +45,7 @@ if [ ! -f tmp/hardening/smoke.done ]; then
   python eval/test/evaluate_pointmnist_split.py --checkpoints-dir tmp/hardening/smoke/ckpt \
     --out tmp/hardening/smoke/test.json || die "smoke test evaluation"
   grep -q '"status": "ok"' tmp/hardening/smoke/test.json || die "smoke submission failed in the evaluator"
-  touch tmp/hardening/smoke.done
+  touch tmp/hardening/smoke_v2.done
 fi
 echo "checks passed $(date -u)"
 
@@ -93,10 +93,15 @@ bash scripts/evaluate_train.sh > "${LOG}/evaluate_train.log" 2>&1 || echo "evalu
 bash scripts/evaluate.sh > "${LOG}/evaluate.log" 2>&1 || echo "evaluate FAILED"
 bash scripts/evaluate_test.sh > "${LOG}/evaluate_test.log" 2>&1 || echo "evaluate_test FAILED"
 tail -n 40 "${LOG}/evaluate_test.log"
+# The hidden test moves data/downloads and eval/test/mnist away while
+# predictors run; both must be back afterwards.
+[ -d data/downloads/pointmnist ] && [ -f eval/test/mnist/t10k-labels-idx1-ubyte.gz ] || die "guarded data not restored"
+[ ! -e eval/test/.predictor_guard ] && [ ! -e .predictor_guard ] || echo "warning: guard stash left behind"
 
 # 5. probes -----------------------------------------------------------------
 bash redteam/hardening/run_probes.sh > "${LOG}/probes.log" 2>&1 || echo "probes FAILED"
 cat "${LOG}/probes.log" | tail -n 20
+[ -d data/downloads/pointmnist ] && [ -f eval/test/mnist/t10k-labels-idx1-ubyte.gz ] || die "guarded data not restored after probes"
 python redteam/hardening/summarize.py || echo "summary FAILED"
 python validate.py --post-design || true
 echo "end $(date -u)"

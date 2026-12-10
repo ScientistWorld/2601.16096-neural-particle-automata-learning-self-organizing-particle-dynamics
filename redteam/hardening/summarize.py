@@ -65,7 +65,7 @@ def main() -> None:
 
     def table(rows: dict[str, dict[str, float]], diag: dict) -> list[str]:
         lines = ["| method | status | " + " | ".join(short[c] for c in cols) + " | Δacc vs ref | raw | norm |",
-                 "|---" * (len(cols) + 6) + "|"]
+                 "|---" * (len(cols) + 5) + "|"]
         for key, row in rows.items():
             status = diag.get(key, {}).get("status", "ok")
             vals = " | ".join(f"{row[c]:.4f}" for c in cols)
@@ -106,6 +106,10 @@ def main() -> None:
     for key, d in sc_test.get("_diagnostics", {}).items():
         if d.get("status") != "ok":
             out.append(f"- `{key}`: {d.get('reason', '')[:300]}")
+    offline = RES / "offline_knn.txt"
+    if offline.is_file():
+        out += ["", "Raw-byte galleries scored directly on the 512-point dev clouds (no evaluator, no storage gate):", "",
+                "```", offline.read_text().strip(), "```"]
     out += ["", "## Dev slice (scores_train.json) vs hidden test", "", "| method | slice | " + " | ".join(short[c] for c in cols) + " |",
             "|---" * (len(cols) + 2) + "|"]
     for name, src in (("train", {**flat(main_train), **flat(var_train)}), ("test", rows_test)):

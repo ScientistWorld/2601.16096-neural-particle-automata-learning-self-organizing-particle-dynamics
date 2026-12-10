@@ -33,7 +33,7 @@
         "test_examples": 10000,
         "training": "batch 64, 50k iterations, lr 0.001, weight decay 0.1, pool 1024, T in [12, 24]"
       },
-      "_note": "The paper evaluates all 10,000 MNIST test digits at 512 points. This gym scores 6,000 of them at 512 points (the other 4,000 serve the resolution experiment, so no digit appears twice). Model size is a validity constraint checked by the evaluator, not a scored metric: a run storing more than 32,768 numbers in its weight files, or more than 1 MiB of files, is scored as failed.",
+      "_note": "The paper evaluates all 10,000 MNIST test digits at 512 points. This gym scores 6,000 of them at 512 points (the other 4,000 serve the resolution experiment, so no digit appears twice). Model size is a validity constraint checked by the evaluator, not a scored metric: a run storing more than 32,768 values (array elements, plus one per byte of anything not stored as a numeric array) or more than 256 KiB of files is scored as failed.",
       "results": {
         "pointnet_small": {
           "type": "baseline"
@@ -67,7 +67,7 @@
         },
         "npa": {
           "type": "proposed",
-          "accuracy_256_points": 0.0
+          "accuracy_256_points": 0.9707
         }
       }
     }
