@@ -1,0 +1,33 @@
+{
+  "_metadata": {
+    "slice": "train",
+    "split": "stratified_complementary_half",
+    "split_seed": 260116096.0,
+    "n_points": 512.0,
+    "label_pool_examples": 2000.0
+  },
+  "_artifacts": {
+    "npa": {
+      "metrics": "redteam/brute_force_knn/ckpt_knn60k/brute_force_knn/metrics.json",
+      "predictions": "redteam/brute_force_knn/ckpt_knn60k/brute_force_knn/predictions.npz"
+    }
+  },
+  "experiments": {
+    "pointmnist_classification": {
+      "results": {
+        "npa": {
+          "test_accuracy": 0.9618856569709128,
+          "balanced_accuracy": 0.9620169490425301,
+          "worst_class_recall": 0.9166666666666666,
+          "parameter_count_k": 0.0,
+          "n_points": 512.0,
+          "test_examples": 997.0,
+          "update_prob_0_50_accuracy": 0.0,
+          "update_prob_0_25_accuracy": 0.0,
+          "update_prob_stability": 0.0,
+          "mean_reciprocal_rank": 0.9754147362723089
+        }
+      }
+    }
+  }
+}

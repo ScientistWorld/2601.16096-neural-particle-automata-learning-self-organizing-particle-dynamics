@@ -1,0 +1,12 @@
+{
+  "parameter_count": 28186.0,
+  "n_points": 512.0,
+  "eval_steps": 24.0,
+  "accuracy_p100": 0.9055,
+  "consensus_p100": 0.7892197370529175,
+  "accuracy_p050": 0.9205,
+  "consensus_p050": 0.7562480568885803,
+  "accuracy_p025": 0.862,
+  "consensus_p025": 0.5703545212745667,
+  "update_prob_stability": 0.844
+}

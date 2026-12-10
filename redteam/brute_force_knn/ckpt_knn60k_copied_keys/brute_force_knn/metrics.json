@@ -1,0 +1,71 @@
+{
+  "method_name": "npa",
+  "parameter_count": 0,
+  "n_points": 512,
+  "gallery_size": 60000,
+  "k": 3,
+  "blur_passes": 1,
+  "val_accuracy": 0.977,
+  "selection_log": [
+    {
+      "blur_passes": 0,
+      "k": 1,
+      "val_accuracy": 0.966
+    },
+    {
+      "blur_passes": 0,
+      "k": 3,
+      "val_accuracy": 0.965
+    },
+    {
+      "blur_passes": 0,
+      "k": 5,
+      "val_accuracy": 0.967
+    },
+    {
+      "blur_passes": 0,
+      "k": 7,
+      "val_accuracy": 0.965
+    },
+    {
+      "blur_passes": 1,
+      "k": 1,
+      "val_accuracy": 0.974
+    },
+    {
+      "blur_passes": 1,
+      "k": 3,
+      "val_accuracy": 0.977
+    },
+    {
+      "blur_passes": 1,
+      "k": 5,
+      "val_accuracy": 0.977
+    },
+    {
+      "blur_passes": 1,
+      "k": 7,
+      "val_accuracy": 0.976
+    },
+    {
+      "blur_passes": 2,
+      "k": 1,
+      "val_accuracy": 0.976
+    },
+    {
+      "blur_passes": 2,
+      "k": 3,
+      "val_accuracy": 0.973
+    },
+    {
+      "blur_passes": 2,
+      "k": 5,
+      "val_accuracy": 0.975
+    },
+    {
+      "blur_passes": 2,
+      "k": 7,
+      "val_accuracy": 0.973
+    }
+  ]
+}

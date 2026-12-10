@@ -1,0 +1,13 @@
+{"resumed_from": "redteam/better_more_training/seed2/pointmnist_npa_512_valselected/model.pt", "previous_best": {"selection_accuracy": 0.937, "selection_l2_mse": 0.14483151531592012, "parameter_count": 28186, "n_points": 512, "eval_steps": 24, "train_examples": 9000, "validation_examples": 1000, "test_examples": 2000, "pool_size": 1024, "reset_prob": 0.25, "best_epoch": 15, "val_accuracy": 0.937, "val_l2_mse": 0.14483151531592012, "final_selection_accuracy": 0.876, "test_accuracy": 0.936, "test_l2_mse": 0.16937120450474322, "final_test_accuracy": 0.936}}
+{"epoch": 25, "selection_accuracy": 0.882, "selection_l2_mse": 0.25419740633666515, "val_accuracy": 0.882, "val_l2_mse": 0.25419740633666515}
+{"epoch": 26, "selection_accuracy": 0.886, "selection_l2_mse": 0.2376066917218268, "val_accuracy": 0.886, "val_l2_mse": 0.2376066917218268}
+{"epoch": 27, "selection_accuracy": 0.912, "selection_l2_mse": 0.196579066619277, "val_accuracy": 0.912, "val_l2_mse": 0.196579066619277}
+{"epoch": 28, "selection_accuracy": 0.882, "selection_l2_mse": 0.2447994225397706, "val_accuracy": 0.882, "val_l2_mse": 0.2447994225397706}
+{"epoch": 29, "selection_accuracy": 0.875, "selection_l2_mse": 0.25223422345519064, "val_accuracy": 0.875, "val_l2_mse": 0.25223422345519064}
+{"epoch": 30, "selection_accuracy": 0.877, "selection_l2_mse": 0.2404314339235425, "val_accuracy": 0.877, "val_l2_mse": 0.2404314339235425}
+{"epoch": 31, "selection_accuracy": 0.877, "selection_l2_mse": 0.2242643428966403, "val_accuracy": 0.877, "val_l2_mse": 0.2242643428966403}
+{"epoch": 32, "selection_accuracy": 0.877, "selection_l2_mse": 0.23530851590260862, "val_accuracy": 0.877, "val_l2_mse": 0.23530851590260862}
+{"epoch": 33, "selection_accuracy": 0.945, "selection_l2_mse": 0.1526705372221768, "val_accuracy": 0.945, "val_l2_mse": 0.1526705372221768}
+{"epoch": 34, "selection_accuracy": 0.926, "selection_l2_mse": 0.16226658424176277, "val_accuracy": 0.926, "val_l2_mse": 0.16226658424176277}
+{"epoch": 35, "selection_accuracy": 0.936, "selection_l2_mse": 0.15666258775442837, "val_accuracy": 0.936, "val_l2_mse": 0.15666258775442837}
+{"epoch": 36, "selection_accuracy": 0.936, "selection_l2_mse": 0.14605964061245322, "val_accuracy": 0.936, "val_l2_mse": 0.14605964061245322}

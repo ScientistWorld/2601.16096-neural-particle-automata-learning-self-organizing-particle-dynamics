@@ -1,0 +1,19 @@
+{
+  "selection_accuracy": 0.373,
+  "selection_l2_mse": 0.7781488411426544,
+  "parameter_count": 622,
+  "n_points": 512,
+  "eval_steps": 24,
+  "train_examples": 9000,
+  "validation_examples": 1000,
+  "test_examples": 2000,
+  "pool_size": 1024,
+  "reset_prob": 0.25,
+  "best_epoch": 18,
+  "val_accuracy": 0.373,
+  "val_l2_mse": 0.7781488411426544,
+  "final_selection_accuracy": 0.373,
+  "test_accuracy": 0.341,
+  "test_l2_mse": 0.7995820300877094,
+  "final_test_accuracy": 0.341
+}

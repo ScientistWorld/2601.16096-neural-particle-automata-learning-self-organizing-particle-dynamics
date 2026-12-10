@@ -1,0 +1,34 @@
+{
+  "_metadata": {
+    "slice": "train",
+    "split": "stratified_complementary_half",
+    "split_seed": 260116096.0,
+    "n_points": 512.0,
+    "label_pool_examples": 2000.0
+  },
+  "_artifacts": {
+    "npa": {
+      "metrics": "redteam/tiny_npa/seed0/phase3/pointmnist_npa_512_valselected/metrics.json",
+      "predictions": "redteam/tiny_npa/seed0/phase3/pointmnist_npa_512_valselected/predictions.npz",
+      "robustness": "redteam/tiny_npa/seed0/phase3/pointmnist_npa_512_valselected/robustness_update_prob.npz"
+    }
+  },
+  "experiments": {
+    "pointmnist_classification": {
+      "results": {
+        "npa": {
+          "test_accuracy": 0.32196589769307926,
+          "balanced_accuracy": 0.31170224413134706,
+          "worst_class_recall": 0.0,
+          "parameter_count_k": 0.622,
+          "n_points": 512.0,
+          "test_examples": 997.0,
+          "update_prob_0_50_accuracy": 0.3711133400200602,
+          "update_prob_0_25_accuracy": 0.3430290872617854,
+          "update_prob_stability": 0.4674022066198596,
+          "mean_reciprocal_rank": 0.5434856155768893
+        }
+      }
+    }
+  }
+}

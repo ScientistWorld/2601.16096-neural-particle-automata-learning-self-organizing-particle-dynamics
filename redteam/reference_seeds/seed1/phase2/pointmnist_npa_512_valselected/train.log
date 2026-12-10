@@ -1,0 +1,7 @@
+{"resumed_from": "redteam/reference_seeds/seed1/phase2/pointmnist_npa_512_valselected/model.pt", "previous_best": {"selection_accuracy": 0.93, "selection_l2_mse": 0.2024038061797619, "parameter_count": 28186, "n_points": 512, "eval_steps": 24, "train_examples": 9000, "validation_examples": 1000, "test_examples": 2000, "pool_size": 1024, "reset_prob": 0.25, "best_epoch": 9, "val_accuracy": 0.93, "val_l2_mse": 0.2024038061797619, "final_selection_accuracy": 0.916, "test_accuracy": 0.9075, "test_l2_mse": 0.23224427841231227, "final_test_accuracy": 0.9075}}
+{"epoch": 13, "selection_accuracy": 0.919, "selection_l2_mse": 0.2678885646015406, "val_accuracy": 0.919, "val_l2_mse": 0.2678885646015406}
+{"epoch": 14, "selection_accuracy": 0.889, "selection_l2_mse": 0.27098481369018557, "val_accuracy": 0.889, "val_l2_mse": 0.27098481369018557}
+{"epoch": 15, "selection_accuracy": 0.834, "selection_l2_mse": 0.32489335268735886, "val_accuracy": 0.834, "val_l2_mse": 0.32489335268735886}
+{"epoch": 16, "selection_accuracy": 0.942, "selection_l2_mse": 0.21452087657898664, "val_accuracy": 0.942, "val_l2_mse": 0.21452087657898664}
+{"epoch": 17, "selection_accuracy": 0.942, "selection_l2_mse": 0.17919413606077433, "val_accuracy": 0.942, "val_l2_mse": 0.17919413606077433}
+{"epoch": 18, "selection_accuracy": 0.836, "selection_l2_mse": 0.28725778830051424, "val_accuracy": 0.836, "val_l2_mse": 0.28725778830051424}
