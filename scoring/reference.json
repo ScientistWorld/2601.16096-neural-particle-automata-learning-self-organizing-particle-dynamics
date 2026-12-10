@@ -1,71 +1,73 @@
 {
   "experiments": {
     "pointmnist_classification": {
-      "description": "Self-classifying PointMNIST particles using the paper's NPA settings from Section 4.3 and Table 3.",
-      "weight": 1.0,
+      "description": "Digit classification from 512-point PointMNIST clouds built from held-out MNIST test digits; the paper's Sec. 4.3 benchmark.",
+      "weight": 0.75,
       "primary_metric": "test_accuracy",
       "metrics": {
         "test_accuracy": {
           "higher_is_better": true,
           "coefficient": 1.0,
-          "description": "Digit-classification accuracy on the evaluated PointMNIST slice."
+          "description": "Fraction of 512-point test clouds whose highest class score is the true digit (a tie at the top counts as wrong)."
         },
         "balanced_accuracy": {
           "higher_is_better": true,
           "coefficient": 0.25,
-          "description": "Unweighted mean of per-digit recall, which catches methods that improve overall accuracy by ignoring harder digit classes."
+          "description": "Mean per-digit recall on the 512-point test clouds; catches gains bought by neglecting some digits."
         },
         "worst_class_recall": {
           "higher_is_better": true,
           "coefficient": 0.15,
-          "description": "Minimum per-digit recall on the evaluated slice, which exposes class-specific failures hidden by aggregate accuracy."
+          "description": "Lowest per-digit recall on the 512-point test clouds; exposes digit-specific failures hidden by the mean."
         },
         "mean_reciprocal_rank": {
           "higher_is_better": true,
           "coefficient": 0.2,
-          "description": "Mean reciprocal rank of the true digit under submitted class scores, rewarding score order quality without assuming scores are calibrated probabilities."
-        },
-        "parameter_count_k": {
-          "higher_is_better": false,
-          "coefficient": -0.15,
-          "description": "Reported trainable parameter count in thousands, penalizing improvements that simply scale up model capacity."
-        },
-        "n_points": {
-          "higher_is_better": false,
-          "coefficient": -0.05,
-          "description": "Number of PointMNIST input particles used at evaluation time, discouraging resolution increases as a shortcut."
-        },
-        "test_examples": {
-          "higher_is_better": true,
-          "coefficient": 0.05,
-          "description": "Number of MNIST test-split point clouds scored, rewarding broader evaluation coverage."
-        },
-        "update_prob_0_50_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Classification accuracy when the submitted artifact includes inference rollouts at stochastic update probability 0.50."
-        },
-        "update_prob_0_25_accuracy": {
-          "higher_is_better": true,
-          "coefficient": 0.2,
-          "description": "Classification accuracy when the submitted artifact includes inference rollouts at stochastic update probability 0.25."
-        },
-        "update_prob_stability": {
-          "higher_is_better": true,
-          "coefficient": 0.1,
-          "description": "Fraction of examples whose lower-probability stochastic rollouts preserve the full-update final prediction."
+          "description": "Mean reciprocal rank of the true digit under the submitted class scores (ties ranked pessimistically)."
         }
       },
+      "_paper_reported": {
+        "test_accuracy": 0.9842,
+        "n_points": 512,
+        "parameter_count": "21k + 7k",
+        "test_examples": 10000,
+        "training": "batch 64, 50k iterations, lr 0.001, weight decay 0.1, pool 1024, T in [12, 24]"
+      },
+      "_note": "The paper evaluates all 10,000 MNIST test digits at 512 points. This gym scores 6,000 of them at 512 points (the other 4,000 serve the resolution experiment, so no digit appears twice). Model size is a validity constraint checked by the evaluator, not a scored metric: a run storing more than 32,768 numbers in its weight files, or more than 1 MiB of files, is scored as failed.",
       "results": {
         "pointnet_small": {
           "type": "baseline"
         },
         "npa": {
           "type": "proposed",
-          "test_accuracy": 0.9842,
-          "parameter_count_k": 28.0,
-          "n_points": 512,
-          "test_examples": 10000
+          "test_accuracy": 0.9842
+        }
+      }
+    },
+    "pointmnist_resolution_robustness": {
+      "description": "Digit classification from coarser clouds of held-out test digits (256 and 128 points instead of 512), with no change to the submitted model; tests the generalisation across particle resolutions that the paper attributes to its local operators.",
+      "weight": 0.25,
+      "primary_metric": "accuracy_256_points",
+      "metrics": {
+        "accuracy_256_points": {
+          "higher_is_better": true,
+          "coefficient": 1.0,
+          "description": "Accuracy on 256-point clouds of 2,000 test digits not used elsewhere."
+        },
+        "accuracy_128_points": {
+          "higher_is_better": true,
+          "coefficient": 0.5,
+          "description": "Accuracy on 128-point clouds of 2,000 further test digits not used elsewhere."
+        }
+      },
+      "_note": "The paper reports no number for this experiment: its particle-count study (Sec. 4.4, Fig. 9) is qualitative and on the morphogenesis model. results.npa holds the gym's own reproduced reference (mean of 3 seeds on the hidden test), not a paper value.",
+      "results": {
+        "pointnet_small": {
+          "type": "baseline"
+        },
+        "npa": {
+          "type": "proposed",
+          "accuracy_256_points": 0.0
         }
       }
     }

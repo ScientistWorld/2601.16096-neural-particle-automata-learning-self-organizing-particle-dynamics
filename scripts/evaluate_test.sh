@@ -1,14 +1,10 @@
 #!/bin/bash
-# Evaluate method prediction artifacts on the held-out test slice.
-#
-# Mirrors scripts/evaluate.sh's contract and writes scoring/scores_test.json.
-# When scoring/scores_train.json is present, every method key scored there is
-# scored here using eval/test/.
+# Hidden test: score every submission in checkpoints/ (each
+# checkpoints/<name>/predictor.json) on point clouds built from the MNIST test
+# split by eval/test/. Writes scoring/scores_test.json (deleted first, so a
+# crash never leaves an old file behind). Takes no arguments.
 
 set -e
-
 cd /home/user
-
 mkdir -p scoring
-
 python eval/test/evaluate_pointmnist_split.py "$@"

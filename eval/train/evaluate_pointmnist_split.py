@@ -1,275 +1,468 @@
 #!/usr/bin/env python3
-"""Score the visible train slice of PointMNIST prediction artifacts.
+"""Visible PointMNIST development slice: run every submitted predictor.
 
-This evaluator is method-independent: it reads prediction artifacts from
-checkpoint directories or explicit paths and compares them against labels in
-data/. It does not import from method/.
+Every directory ``checkpoints/<method>/`` holding a ``predictor.json`` is a
+submission and is scored under the key ``<method>`` (directories whose name
+starts with ``_`` or ``.`` are skipped). ``predictor.json``:
+
+    {"command": ["python", "path/to/predict.py", "--weights", "{run_dir}/model.pt"],
+     "runs": ["seed0", "seed1"]}            # optional, default ["."]
+
+For each run, the evaluator replaces ``{run_dir}`` / ``{submission_dir}`` in the
+command, appends ``--input IN.npz --output OUT.npz`` and runs it from the
+workspace root. ``IN.npz`` holds ``points``: float32 (M, N, 2) unordered point
+clouds in [0, 1]^2. The predictor must write ``OUT.npz`` with ``scores``: a
+finite (M, 10) array of class scores; the predicted digit is the highest
+score, and a tie at the top counts as wrong.
+
+Inputs are built here, in memory, from MNIST *training* images 55,000-59,999
+(data/downloads/mnist/): these 5,000 digits are split by a fixed permutation
+into three disjoint subsets (3,000 digits as 512-point clouds, 1,000 as
+256-point clouds and 1,000 as 128-point clouds). Clouds are presented in a
+shuffled example order with a shuffled point order. This slice uses the same
+interface, constraints and metrics as the hidden test, which draws its digits
+from the MNIST test split instead.
+
+Constraints (a violation scores the submission as failed, i.e. 0.0 on every
+metric of every experiment):
+  * each run's numeric arrays in .pt/.pth/.ckpt/.npz/.npy/.safetensors files
+    under its run directory (plus the submission directory's shared files)
+    hold at most 32,768 numbers in total (the paper's model has ~28k);
+  * those files take at most 1 MiB on disk;
+  * the predictor exits 0 and writes finite scores of the right shape.
+A submission with several runs gets the mean of its runs' metrics; if any
+run fails, the submission fails.
 """
 
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
-import re
+import os
+import shutil
+import struct
+import subprocess
+import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import torch
 
-
-EXPERIMENT = "pointmnist_classification"
-SPLIT_SEED = 260116096
+WORKSPACE = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
 SLICE = "train"
 
+MNIST_DIR = WORKSPACE / "data" / "downloads" / "mnist"
+MNIST_SHA256 = {
+    "train-images-idx3-ubyte.gz": "440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609",
+    "train-labels-idx1-ubyte.gz": "3552534a0a558bbed6aed32b30c495cca23d567ec52cac8be1a0730e8010255c",
+}
+ORDER_SEED = 118_406_771
+CLOUD_SEED = 966_250_013
+# (subset key, points per cloud, number of digits); disjoint digits per subset.
+DEV_POOL = (55000, 60000)  # MNIST training images reserved for this slice
+SUBSETS = (("n512", 512, 3000), ("n256", 256, 1000), ("n128", 128, 1000))
 
-def load_json(path: Path) -> dict[str, Any]:
-    with path.open() as f:
-        return json.load(f)
+CLASSIFICATION = "pointmnist_classification"
+RESOLUTION = "pointmnist_resolution_robustness"
+METRICS = {
+    CLASSIFICATION: ("test_accuracy", "balanced_accuracy", "worst_class_recall", "mean_reciprocal_rank"),
+    RESOLUTION: ("accuracy_256_points", "accuracy_128_points"),
+}
+
+PARAMETER_BUDGET = 32768
+RUN_BYTES_BUDGET = 1 << 20
+WEIGHT_SUFFIXES = {".pt", ".pth", ".ckpt", ".npz", ".npy", ".safetensors"}
+
+UPSAMPLE = 8
+THRESHOLD = 127
 
 
-def load_labels(data_dir: Path, n_points: int, test_size: int | None) -> np.ndarray:
-    with np.load(data_dir / f"pointmnist_test_{n_points}.npz") as data:
-        labels = data["labels"].astype(np.int64)
-    if test_size is not None:
-        labels = labels[:test_size]
+class SubmissionError(RuntimeError):
+    pass
+
+
+# --------------------------------------------------------------------------- data
+
+
+def _verified_bytes(name: str) -> bytes:
+    """Read an MNIST file and check it against its recorded sha256."""
+    path = MNIST_DIR / name
+    if not path.is_file():
+        raise FileNotFoundError(f"missing {path}")
+    with path.open("rb") as f:
+        raw = f.read()
+    if hashlib.sha256(raw).hexdigest() != MNIST_SHA256[name]:
+        raise RuntimeError(f"{path} does not match its recorded sha256")
+    return gzip.decompress(raw)
+
+
+def _read_images() -> np.ndarray:
+    raw = _verified_bytes("train-images-idx3-ubyte.gz")
+    magic, count, rows, cols = struct.unpack(">IIII", raw[:16])
+    if magic != 2051:
+        raise ValueError(f"bad IDX magic {magic}")
+    return np.frombuffer(raw, dtype=np.uint8, offset=16).reshape(count, rows, cols)
+
+
+def _read_labels() -> np.ndarray:
+    raw = _verified_bytes("train-labels-idx1-ubyte.gz")
+    magic, count = struct.unpack(">II", raw[:8])
+    if magic != 2049:
+        raise ValueError(f"bad IDX magic {magic}")
+    labels = np.frombuffer(raw, dtype=np.uint8, offset=8).astype(np.int64)
+    if labels.shape[0] != count:
+        raise ValueError("label count mismatch")
     return labels
 
 
-def stratified_indices(labels: np.ndarray, seed: int) -> np.ndarray:
-    selected: list[np.ndarray] = []
-    for label in np.unique(labels):
-        idx = np.flatnonzero(labels == label)
-        idx = np.asarray(
-            sorted(
-                idx.tolist(),
-                key=lambda item: hashlib.blake2b(f"{seed}:{int(item)}".encode(), digest_size=8).digest(),
-            ),
-            dtype=np.int64,
-        )
-        selected.append(idx[: idx.shape[0] // 2])
-    return np.sort(np.concatenate(selected)).astype(np.int64)
+def _rng(*key: int) -> np.random.Generator:
+    return np.random.Generator(np.random.PCG64([int(k) for k in key]))
 
 
-def class_recalls(labels: np.ndarray, predictions: np.ndarray) -> np.ndarray:
-    recalls = []
-    for label in np.unique(labels):
-        mask = labels == label
-        recalls.append(float((predictions[mask] == label).mean()))
-    return np.asarray(recalls, dtype=np.float64)
-
-
-def class_scores(pred_data: np.lib.npyio.NpzFile, n_examples: int) -> np.ndarray:
-    if "probabilities" in pred_data:
-        scores = pred_data["probabilities"].astype(np.float64)[:n_examples]
-    elif "logits" in pred_data:
-        scores = pred_data["logits"].astype(np.float64)[:n_examples]
+def _candidates(image: np.ndarray, n_points: int, rng: np.random.Generator) -> tuple[np.ndarray, int]:
+    mask = np.kron(image > THRESHOLD, np.ones((UPSAMPLE, UPSAMPLE), dtype=bool))
+    ys, xs = np.nonzero(mask)
+    if xs.shape[0] == 0:
+        pts = rng.random((n_points, 2))
     else:
-        raise ValueError("prediction artifact must include logits or probabilities for class-score metrics")
+        jitter = rng.random((xs.shape[0], 2))
+        side = float(mask.shape[0])
+        pts = np.stack([(xs + jitter[:, 0]) / side, 1.0 - (ys + jitter[:, 1]) / side], axis=1)
+    if pts.shape[0] < n_points:
+        extra = pts[rng.integers(0, pts.shape[0], size=n_points - pts.shape[0])]
+        pts = np.concatenate([pts, extra], axis=0)
+    return pts, int(rng.integers(0, pts.shape[0]))
 
-    if scores.shape != (n_examples, 10):
-        raise ValueError(f"class score array has shape {scores.shape}, expected {(n_examples, 10)}")
+
+def _fps(cands: list[np.ndarray], starts: list[int], n_points: int, device: torch.device) -> np.ndarray:
+    batch = len(cands)
+    width = max(c.shape[0] for c in cands)
+    pts = np.zeros((batch, width, 2), dtype=np.float64)
+    valid = np.zeros((batch, width), dtype=bool)
+    for b, c in enumerate(cands):
+        pts[b, : c.shape[0]] = c
+        valid[b, : c.shape[0]] = True
+    p = torch.from_numpy(pts).to(device)
+    dist = torch.full((batch, width), float("inf"), dtype=torch.float64, device=device)
+    dist[~torch.from_numpy(valid).to(device)] = -1.0
+    rows = torch.arange(batch, device=device)
+    cur = torch.tensor(starts, dtype=torch.long, device=device)
+    sel = torch.empty((batch, n_points), dtype=torch.long, device=device)
+    for i in range(n_points):
+        sel[:, i] = cur
+        d = ((p - p[rows, cur][:, None, :]) ** 2).sum(dim=-1)
+        dist = torch.minimum(dist, d)
+        cur = torch.argmax(dist, dim=1)
+    return p[rows[:, None], sel].to(torch.float32).cpu().numpy()
+
+
+def _clouds(images: np.ndarray, ids: np.ndarray, n_points: int, seed: int) -> np.ndarray:
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    chunk = 512 if device.type == "cuda" else 128
+    counts = (images[ids] > THRESHOLD).reshape(ids.shape[0], -1).sum(axis=1)
+    order = np.argsort(counts, kind="stable")
+    out = np.empty((ids.shape[0], n_points, 2), dtype=np.float32)
+    for s in range(0, order.shape[0], chunk):
+        rows = order[s : s + chunk]
+        cands, starts = [], []
+        for r in rows:
+            pts, start = _candidates(images[ids[r]], n_points, _rng(seed, int(ids[r])))
+            cands.append(pts)
+            starts.append(start)
+        out[rows] = _fps(cands, starts, n_points, device)
+    # Present every cloud as an unordered set.
+    shuffle = np.argsort(_rng(ORDER_SEED, n_points).random((ids.shape[0], n_points)), axis=1)
+    out = np.take_along_axis(out, shuffle[..., None], axis=1)
+    if device.type == "cuda":
+        torch.cuda.empty_cache()
+    return np.ascontiguousarray(out)
+
+
+def build_inputs() -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """Return {subset: (MNIST training indices, clouds)}; no labels."""
+    images = _read_images()
+    pool = np.arange(*DEV_POOL)
+    perm = pool[_rng(ORDER_SEED).permutation(pool.shape[0])]
+    inputs: dict[str, tuple[np.ndarray, np.ndarray]] = {}
+    start = 0
+    for offset, (key, n_points, count) in enumerate(SUBSETS):
+        ids = perm[start : start + count]
+        start += count
+        inputs[key] = (ids, _clouds(images, ids, n_points, CLOUD_SEED + offset))
+    return inputs
+
+
+# ------------------------------------------------------------------ submissions
+
+
+def discover(root: Path) -> list[Path]:
+    if not root.is_dir():
+        return []
+    return sorted(
+        p for p in root.iterdir()
+        if p.is_dir() and not p.name.startswith(("_", ".")) and (p / "predictor.json").is_file()
+    )
+
+
+def _within(path: Path, root: Path) -> bool:
+    try:
+        path.resolve().relative_to(root.resolve())
+        return True
+    except ValueError:
+        return False
+
+
+def _walk_files(root: Path) -> list[Path]:
+    files, seen = [], set()
+    for dirpath, dirnames, filenames in os.walk(root, followlinks=True):
+        real = os.path.realpath(dirpath)
+        if real in seen:
+            dirnames[:] = []
+            continue
+        seen.add(real)
+        files.extend(Path(dirpath) / name for name in filenames)
+    return files
+
+
+def _count_obj(obj: Any) -> int:
+    if isinstance(obj, torch.Tensor):
+        return int(obj.numel())
+    if isinstance(obj, np.ndarray):
+        return int(obj.size)
+    if isinstance(obj, dict):
+        return sum(_count_obj(v) for v in obj.values())
+    if isinstance(obj, (list, tuple)):
+        return sum(_count_obj(v) for v in obj)
+    return 0
+
+
+def _count_file(path: Path) -> int:
+    suffix = path.suffix.lower()
+    if suffix == ".npz":
+        with np.load(path, allow_pickle=False) as z:
+            return sum(int(z[k].size) for k in z.files)
+    if suffix == ".npy":
+        return int(np.load(path, allow_pickle=False, mmap_mode="r").size)
+    if suffix == ".safetensors":
+        with path.open("rb") as f:
+            (length,) = struct.unpack("<Q", f.read(8))
+            header = json.loads(f.read(length))
+        return sum(int(np.prod(v["shape"])) for k, v in header.items() if k != "__metadata__")
+    obj = torch.load(path, map_location="cpu", weights_only=True)
+    return _count_obj(obj)
+
+
+def _parse_spec(sub_dir: Path) -> tuple[list[str], list[Path]]:
+    try:
+        spec = json.loads((sub_dir / "predictor.json").read_text())
+    except (OSError, json.JSONDecodeError) as exc:
+        raise SubmissionError(f"unreadable predictor.json: {exc}") from exc
+    command = spec.get("command") if isinstance(spec, dict) else None
+    if not (isinstance(command, list) and command and all(isinstance(t, str) for t in command)):
+        raise SubmissionError("predictor.json needs a non-empty 'command' list of strings")
+    runs = spec.get("runs", ["."])
+    if not (isinstance(runs, list) and runs and all(isinstance(r, str) for r in runs)):
+        raise SubmissionError("'runs' must be a non-empty list of strings")
+    run_dirs = []
+    for r in runs:
+        run_dir = (sub_dir / r).resolve()
+        if not _within(run_dir, sub_dir) or not run_dir.is_dir():
+            raise SubmissionError(f"run directory {r!r} is missing or outside the submission")
+        if run_dir in run_dirs:
+            raise SubmissionError(f"run directory {r!r} listed twice")
+        run_dirs.append(run_dir)
+    return command, run_dirs
+
+
+def _run_files(sub_dir: Path, run_dir: Path, run_dirs: list[Path]) -> list[Path]:
+    files = _walk_files(run_dir)
+    if run_dir != sub_dir.resolve():
+        files += [f for f in _walk_files(sub_dir) if not any(_within(f, r) for r in run_dirs)]
+    return files
+
+
+def check_budget(sub_dir: Path, run_dir: Path, run_dirs: list[Path]) -> dict[str, int]:
+    files = _run_files(sub_dir, run_dir, run_dirs)
+    total_bytes = sum(f.stat().st_size for f in files if f.is_file())
+    if total_bytes > RUN_BYTES_BUDGET:
+        raise SubmissionError(f"run holds {total_bytes} bytes of files (budget {RUN_BYTES_BUDGET})")
+    params = 0
+    for f in files:
+        if f.suffix.lower() in WEIGHT_SUFFIXES and f.is_file():
+            try:
+                params += _count_file(f)
+            except Exception as exc:  # unreadable weights cannot be audited
+                raise SubmissionError(f"cannot read weight file {f.name}: {exc}") from exc
+    if params > PARAMETER_BUDGET:
+        raise SubmissionError(f"run stores {params} numbers (budget {PARAMETER_BUDGET})")
+    return {"parameter_count": params, "bytes": total_bytes}
+
+
+def _tail(path: Path, n: int = 1500) -> str:
+    try:
+        return path.read_text(errors="replace")[-n:]
+    except OSError:
+        return ""
+
+
+def run_predictor(command: list[str], sub_dir: Path, run_dir: Path, points: np.ndarray, work: Path, tag: str) -> np.ndarray:
+    inp, outp, log = work / f"{tag}_in.npz", work / f"{tag}_out.npz", work / f"{tag}.log"
+    np.savez(inp, points=points)
+    cmd = [
+        t.replace("{run_dir}", str(run_dir)).replace("{submission_dir}", str(sub_dir.resolve()))
+        for t in command
+    ] + ["--input", str(inp), "--output", str(outp)]
+    try:
+        with log.open("w") as fh:
+            proc = subprocess.run(cmd, cwd=WORKSPACE, stdout=fh, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL)
+    except OSError as exc:
+        raise SubmissionError(f"cannot start predictor: {exc}") from exc
+    finally:
+        inp.unlink(missing_ok=True)
+    if proc.returncode != 0:
+        raise SubmissionError(f"predictor exited with {proc.returncode}: {_tail(log)}")
+    if not outp.is_file():
+        raise SubmissionError("predictor wrote no output file")
+    try:
+        with np.load(outp, allow_pickle=False) as z:
+            scores = np.asarray(z["scores"])
+    except Exception as exc:
+        raise SubmissionError(f"unreadable output: {exc}") from exc
+    finally:
+        outp.unlink(missing_ok=True)
+    if scores.dtype.kind not in "fiu" or scores.shape != (points.shape[0], 10):
+        raise SubmissionError(f"scores must be a real (M, 10) array, got {scores.dtype} {scores.shape}")
+    scores = scores.astype(np.float64)
     if not np.isfinite(scores).all():
-        raise ValueError("class score array contains non-finite values")
+        raise SubmissionError("scores contain non-finite values")
     return scores
 
 
-def rank_metrics(labels: np.ndarray, scores: np.ndarray) -> dict[str, float]:
-    order = np.argsort(-scores, axis=1)
-    ranks = np.empty_like(order)
-    ranks[np.arange(order.shape[0])[:, None], order] = np.arange(1, order.shape[1] + 1)
-    true_ranks = ranks[np.arange(labels.shape[0]), labels].astype(np.float64)
-    return {"mean_reciprocal_rank": float((1.0 / true_ranks).mean())}
+# ---------------------------------------------------------------------- metrics
 
 
-def score_predictions(
-    metrics_path: Path,
-    predictions_path: Path,
-    labels: np.ndarray,
-    split_idx: np.ndarray,
-    robustness_path: Path | None,
-) -> dict[str, float]:
-    metadata = load_json(metrics_path)
-    with np.load(predictions_path) as pred_data:
-        predictions = pred_data["predictions"].astype(np.int64)
-        scores = class_scores(pred_data, labels.shape[0])
-    if predictions.shape[0] < labels.shape[0]:
-        raise ValueError(
-            f"{predictions_path} has {predictions.shape[0]} predictions but expected at least {labels.shape[0]}"
-        )
-    predictions = predictions[: labels.shape[0]]
-    slice_labels = labels[split_idx]
-    slice_predictions = predictions[split_idx]
-    slice_scores = scores[split_idx]
-    recalls = class_recalls(slice_labels, slice_predictions)
-    result = {
-        "test_accuracy": float((slice_predictions == slice_labels).mean()),
-        "balanced_accuracy": float(recalls.mean()),
-        "worst_class_recall": float(recalls.min()),
-        "parameter_count_k": float(metadata["parameter_count"]) / 1000.0,
-        "n_points": float(metadata.get("n_points", 512)),
-        "test_examples": float(split_idx.shape[0]),
-        "update_prob_0_50_accuracy": 0.0,
-        "update_prob_0_25_accuracy": 0.0,
-        "update_prob_stability": 0.0,
+def _correct(scores: np.ndarray, labels: np.ndarray) -> np.ndarray:
+    rows = np.arange(labels.shape[0])
+    true = scores[rows, labels]
+    other = scores.copy()
+    other[rows, labels] = -np.inf
+    return true > other.max(axis=1)
+
+
+def _mrr(scores: np.ndarray, labels: np.ndarray) -> float:
+    true = scores[np.arange(labels.shape[0]), labels][:, None]
+    rank = (scores >= true).sum(axis=1)  # ties ranked pessimistically
+    return float((1.0 / rank).mean())
+
+
+def run_metrics(scores: dict[str, np.ndarray], labels: dict[str, np.ndarray]) -> dict[str, dict[str, float]]:
+    s, y = scores["n512"], labels["n512"]
+    correct = _correct(s, y)
+    recalls = np.array([correct[y == c].mean() for c in range(10) if (y == c).any()])
+    return {
+        CLASSIFICATION: {
+            "test_accuracy": float(correct.mean()),
+            "balanced_accuracy": float(recalls.mean()),
+            "worst_class_recall": float(recalls.min()),
+            "mean_reciprocal_rank": _mrr(s, y),
+        },
+        RESOLUTION: {
+            "accuracy_256_points": float(_correct(scores["n256"], labels["n256"]).mean()),
+            "accuracy_128_points": float(_correct(scores["n128"], labels["n128"]).mean()),
+        },
     }
-    result.update(rank_metrics(slice_labels, slice_scores))
-
-    if robustness_path is not None and robustness_path.exists():
-        with np.load(robustness_path) as robust:
-            reference = robust["predictions_p100"].astype(np.int64)[: labels.shape[0]]
-            if reference.shape[0] != labels.shape[0]:
-                raise ValueError(
-                    f"{robustness_path}:predictions_p100 has {reference.shape[0]} usable predictions"
-                )
-            agreements = []
-            for tag, metric_name in [
-                ("p050", "update_prob_0_50_accuracy"),
-                ("p025", "update_prob_0_25_accuracy"),
-            ]:
-                key = f"predictions_{tag}"
-                if key in robust:
-                    pred = robust[key].astype(np.int64)[: labels.shape[0]]
-                    if pred.shape[0] != labels.shape[0]:
-                        raise ValueError(f"{robustness_path}:{key} has {pred.shape[0]} usable predictions")
-                    result[metric_name] = float((pred[split_idx] == slice_labels).mean())
-                    agreements.append(pred[split_idx] == reference[split_idx])
-            if agreements:
-                result["update_prob_stability"] = float(np.stack(agreements, axis=0).all(axis=0).mean())
-    return result
 
 
-def add_artifact(
-    artifacts: dict[str, dict[str, str]],
-    name: str,
-    metrics: str | None,
-    predictions: str | None,
-    robustness: str | None = None,
-) -> None:
-    if not metrics or not predictions:
-        return
-    entry = {"metrics": metrics, "predictions": predictions}
-    if robustness:
-        entry["robustness"] = robustness
-    artifacts[name] = entry
+def worst_metrics() -> dict[str, dict[str, float]]:
+    return {exp: {m: 0.0 for m in names} for exp, names in METRICS.items()}
 
 
-def slugify_method_name(value: str) -> str:
-    slug = re.sub(r"[^A-Za-z0-9_.-]+", "_", value.strip()).strip("._-").lower()
-    return slug or "method"
-
-
-def canonical_method_name(path_name: str, metadata: dict[str, Any]) -> str:
-    declared = metadata.get("method_name") or metadata.get("method") or metadata.get("name")
-    if isinstance(declared, str) and declared.strip():
-        return slugify_method_name(declared)
-
-    # Preserve the original reproduction's reference method keys while still
-    # allowing future checkpoint directories to appear under their own names.
-    if re.fullmatch(r"pointmnist_npa(?:_(?:128|256|512))?(?:_(?:valselected|corrected))?", path_name):
-        return "npa"
-    if re.fullmatch(r"pointmnist_pointnet(?:_(?:128|256|512))?(?:_corrected)?", path_name):
-        return "pointnet_small"
-    return slugify_method_name(path_name)
-
-
-def artifact_priority(path_name: str) -> int:
-    # Prefer the clean validation-selected paper-scale artifact over older
-    # test-selected or smoke checkpoints when auto-discovering checkpoints.
-    if "valselected" in path_name:
-        return 30
-    if "corrected" in path_name:
-        return 20
-    return 10
-
-
-def discover_artifacts(checkpoints_dir: Path, n_points: int) -> dict[str, dict[str, str]]:
-    artifacts: dict[str, dict[str, str]] = {}
-    priorities: dict[str, int] = {}
-    if not checkpoints_dir.exists():
-        return artifacts
-    for path in sorted(checkpoints_dir.iterdir()):
-        if not path.is_dir():
-            continue
-        metrics = path / "metrics.json"
-        predictions = path / "predictions.npz"
-        if not metrics.exists() or not predictions.exists():
-            continue
-        try:
-            metadata = load_json(metrics)
-        except (json.JSONDecodeError, OSError):
-            continue
-        artifact_points = int(metadata.get("n_points", n_points))
-        if artifact_points != n_points:
-            continue
-        method_name = canonical_method_name(path.name, metadata)
-        robustness = path / "robustness_update_prob.npz"
-        entry = {"metrics": str(metrics), "predictions": str(predictions)}
-        if robustness.exists():
-            entry["robustness"] = str(robustness)
-        priority = artifact_priority(path.name)
-        if method_name not in artifacts or priority >= priorities[method_name]:
-            artifacts[method_name] = entry
-            priorities[method_name] = priority
-    return artifacts
+# ------------------------------------------------------------------------- main
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--npa-metrics")
-    parser.add_argument("--npa-predictions")
-    parser.add_argument("--npa-robustness")
-    parser.add_argument("--baseline-metrics")
-    parser.add_argument("--baseline-predictions")
-    parser.add_argument("--checkpoints-dir", default="checkpoints")
-    parser.add_argument("--data-dir", default="data/pointmnist")
-    parser.add_argument("--n-points", type=int, default=512)
-    parser.add_argument("--test-size", type=int, default=2000)
-    parser.add_argument("--split-seed", type=int, default=SPLIT_SEED)
-    parser.add_argument("--out", default="scoring/scores_train.json")
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--checkpoints-dir", default=str(WORKSPACE / "checkpoints"))
+    parser.add_argument("--out", default=str(WORKSPACE / "scoring" / "scores_train.json"))
     args = parser.parse_args()
 
-    artifacts = discover_artifacts(Path(args.checkpoints_dir), args.n_points)
-    add_artifact(artifacts, "npa", args.npa_metrics, args.npa_predictions, args.npa_robustness)
-    add_artifact(artifacts, "pointnet_small", args.baseline_metrics, args.baseline_predictions)
-    if not artifacts:
-        raise FileNotFoundError(
-            "No scoreable prediction artifacts found. Provide explicit prediction paths or populate checkpoints/."
-        )
+    out = Path(args.out)
+    out.unlink(missing_ok=True)  # never leave an old score file behind
+    t0 = time.time()
+    inputs = build_inputs()
+    print(f"[{SLICE}] built inputs in {time.time() - t0:.1f}s: "
+          + ", ".join(f"{k}={v[1].shape}" for k, v in inputs.items()), flush=True)
 
-    labels = load_labels(Path(args.data_dir), args.n_points, args.test_size)
-    split_idx = stratified_indices(labels, args.split_seed)
+    submissions = discover(Path(args.checkpoints_dir))
+    collected: dict[str, list[dict[str, np.ndarray]]] = {}
+    diagnostics: dict[str, Any] = {}
+    work = Path(tempfile.mkdtemp(prefix=f"pointmnist_{SLICE}_"))
+    try:
+        for sub_dir in submissions:
+            key = sub_dir.name
+            diag: dict[str, Any] = {"status": "ok", "runs": {}}
+            try:
+                command, run_dirs = _parse_spec(sub_dir)
+                runs = []
+                for run_dir in run_dirs:
+                    run_name = run_dir.relative_to(sub_dir.resolve()).as_posix() or "."
+                    budget = check_budget(sub_dir, run_dir, run_dirs)
+                    diag["runs"][run_name] = dict(budget)
+                    per_subset = {}
+                    for subset, (_ids, points) in inputs.items():
+                        t1 = time.time()
+                        per_subset[subset] = run_predictor(command, sub_dir, run_dir, points, work, f"{key}_{subset}")
+                        print(f"[{SLICE}] {key}/{run_name} {subset}: {time.time() - t1:.1f}s", flush=True)
+                    runs.append(per_subset)
+                collected[key] = runs
+            except Exception as exc:  # any failure scores the whole submission as failed
+                diag["status"] = "failed"
+                diag["reason"] = f"{type(exc).__name__}: {exc}"
+                print(f"[{SLICE}] {key} FAILED: {diag['reason']}", flush=True)
+            diagnostics[key] = diag
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
 
-    results: dict[str, dict[str, float]] = {}
-    score_artifacts: dict[str, dict[str, str]] = {}
-    for name, artifact in artifacts.items():
-        robustness = artifact.get("robustness")
-        result = score_predictions(
-            Path(artifact["metrics"]),
-            Path(artifact["predictions"]),
-            labels,
-            split_idx,
-            Path(robustness) if robustness else None,
-        )
-        results[name] = result
-        score_artifacts[name] = artifact
+    # Labels are read after every predictor has returned, as on the test side.
+    all_labels = _read_labels()
+    labels = {subset: all_labels[ids] for subset, (ids, _points) in inputs.items()}
 
-    scores = {
+    results: dict[str, dict[str, dict[str, float]]] = {exp: {} for exp in METRICS}
+    for sub_dir in submissions:
+        key = sub_dir.name
+        if key in collected:
+            per_run = [run_metrics(r, labels) for r in collected[key]]
+            for name, m in zip(diagnostics[key]["runs"], per_run):
+                diagnostics[key]["runs"][name].update({f"{e}.{k}": v for e, d in m.items() for k, v in d.items()})
+            merged = {e: {k: float(np.mean([m[e][k] for m in per_run])) for k in METRICS[e]} for e in METRICS}
+        else:
+            merged = worst_metrics()
+        for exp in METRICS:
+            results[exp][key] = merged[exp]
+
+    payload = {
         "_metadata": {
             "slice": SLICE,
-            "split": "stratified_complementary_half",
-            "split_seed": float(args.split_seed),
-            "n_points": float(args.n_points),
-            "label_pool_examples": float(labels.shape[0]),
+            "source": "MNIST training images 55,000-59,999, 5,000 digits in 3 disjoint subsets",
+            "subsets": {k: {"points": n, "digits": c} for k, n, c in SUBSETS},
+            "parameter_budget": PARAMETER_BUDGET,
+            "run_bytes_budget": RUN_BYTES_BUDGET,
+            "failed_value": 0.0,
         },
-        "_artifacts": score_artifacts,
-        "experiments": {EXPERIMENT: {"results": results}},
+        "_diagnostics": diagnostics,
+        "experiments": {exp: {"results": results[exp]} for exp in METRICS},
     }
-    out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    with out.open("w") as f:
-        json.dump(scores, f, indent=2)
-    print(json.dumps(scores, indent=2), flush=True)
+    tmp = out.with_name(out.name + ".tmp")
+    tmp.write_text(json.dumps(payload, indent=2))
+    os.replace(tmp, out)
+    print(json.dumps(payload["experiments"], indent=2), flush=True)
+    print(f"[{SLICE}] wrote {out} in {time.time() - t0:.1f}s", flush=True)
 
 
 if __name__ == "__main__":

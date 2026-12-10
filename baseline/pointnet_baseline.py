@@ -1,16 +1,21 @@
 #!/usr/bin/env python3
-"""Simple PointNet-style baseline for PointMNIST."""
+"""PointNet-style sanity baseline for PointMNIST (shared per-point MLP + max pool).
+
+Trained on the same 55,000 training clouds as the reference method, with
+cross-entropy, Adam and a cosine learning-rate schedule. Writes
+<out-dir>/model.pt; baseline/predict_pointnet.py is its predictor.
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import numpy as np
 import torch
 from torch import nn
-from torch.utils.data import DataLoader, TensorDataset
 
 
 class PointNetSmall(nn.Module):
@@ -20,72 +25,50 @@ class PointNetSmall(nn.Module):
         self.head = nn.Sequential(nn.Linear(128, 128), nn.ReLU(), nn.Linear(128, 10))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        h = self.point_mlp(x).max(dim=1).values
-        return self.head(h)
-
-
-def load_npz(path: Path) -> TensorDataset:
-    data = np.load(path)
-    return TensorDataset(torch.from_numpy(data["points"]).float(), torch.from_numpy(data["labels"]).long())
+        return self.head(self.point_mlp(x).max(dim=1).values)
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--data-dir", default="data/pointmnist")
-    parser.add_argument("--out-dir", default="checkpoints/pointmnist_pointnet")
-    parser.add_argument("--n-points", type=int, default=512)
-    parser.add_argument("--epochs", type=int, default=5)
-    parser.add_argument("--batch-size", type=int, default=128)
-    parser.add_argument("--lr", type=float, default=1e-3)
-    parser.add_argument("--train-size", type=int, default=None)
-    parser.add_argument("--test-size", type=int, default=None)
-    args = parser.parse_args()
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    train_ds = load_npz(Path(args.data_dir) / f"pointmnist_train_{args.n_points}.npz")
-    test_ds = load_npz(Path(args.data_dir) / f"pointmnist_test_{args.n_points}.npz")
-    if args.train_size:
-        train_ds = torch.utils.data.Subset(train_ds, list(range(min(args.train_size, len(train_ds)))))
-    if args.test_size:
-        test_ds = torch.utils.data.Subset(test_ds, list(range(min(args.test_size, len(test_ds)))))
-    train_loader = DataLoader(train_ds, batch_size=args.batch_size, shuffle=True)
-    test_loader = DataLoader(test_ds, batch_size=args.batch_size)
+    p = argparse.ArgumentParser()
+    p.add_argument("--data", default="data/downloads/pointmnist/pointmnist_train_512.npz")
+    p.add_argument("--train-range", default="0,55000")
+    p.add_argument("--out-dir", required=True)
+    p.add_argument("--device", default="cuda")
+    p.add_argument("--epochs", type=int, default=30)
+    p.add_argument("--batch-size", type=int, default=128)
+    p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--seed", type=int, default=0)
+    args = p.parse_args()
+
+    device = torch.device(args.device if torch.cuda.is_available() else "cpu")
+    torch.manual_seed(args.seed)
+    gen = torch.Generator().manual_seed(args.seed)
+    lo, hi = (int(t) for t in args.train_range.split(","))
+    with np.load(args.data) as data:
+        x_all = torch.from_numpy(np.ascontiguousarray(data["points"][lo:hi])).to(device)
+        y_all = torch.from_numpy(data["labels"][lo:hi].astype(np.int64)).to(device)
     model = PointNetSmall().to(device)
     opt = torch.optim.Adam(model.parameters(), lr=args.lr)
-    for _ in range(args.epochs):
+    steps_per_epoch = (x_all.shape[0] + args.batch_size - 1) // args.batch_size
+    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=args.epochs * steps_per_epoch)
+    for epoch in range(args.epochs):
         model.train()
-        for x, y in train_loader:
-            x, y = x.to(device), y.to(device)
-            loss = nn.functional.cross_entropy(model(x), y)
+        order = torch.randperm(x_all.shape[0], generator=gen).to(device)
+        total = 0.0
+        for s in range(0, x_all.shape[0], args.batch_size):
+            idx = order[s : s + args.batch_size]
+            loss = nn.functional.cross_entropy(model(x_all[idx]), y_all[idx])
             opt.zero_grad(set_to_none=True)
             loss.backward()
             opt.step()
-    model.eval()
-    correct = total = 0
-    all_pred = []
-    all_logits = []
-    with torch.no_grad():
-        for x, y in test_loader:
-            logits = model(x.to(device)).cpu()
-            pred = logits.argmax(-1)
-            all_pred.append(pred.numpy())
-            all_logits.append(logits.numpy())
-            correct += int((pred == y).sum())
-            total += len(y)
+            sched.step()
+            total += float(loss) * idx.shape[0]
+        print(json.dumps({"epoch": epoch + 1, "loss": total / x_all.shape[0]}), flush=True)
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    metrics = {
-        "test_accuracy": correct / max(total, 1),
-        "parameter_count": sum(p.numel() for p in model.parameters() if p.requires_grad),
-        "n_points": args.n_points,
-    }
-    with (out / "metrics.json").open("w") as f:
-        json.dump(metrics, f, indent=2)
-    np.savez_compressed(
-        out / "predictions.npz",
-        predictions=np.concatenate(all_pred, axis=0).astype(np.int64),
-        logits=np.concatenate(all_logits, axis=0).astype(np.float32),
-    )
-    print(json.dumps(metrics), flush=True)
+    tmp = out / "model.tmp"
+    torch.save({"model": model.state_dict()}, tmp)
+    os.replace(tmp, out / "model.pt")
 
 
 if __name__ == "__main__":

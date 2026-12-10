@@ -1,87 +1,35 @@
 #!/bin/bash
-# Run the paper's proposed method.
+# Train the paper's NPA on PointMNIST and package it as a scored submission.
 #
-# This script trains/runs the paper's method using code in method/.
+# Trains one model per seed with the paper's recipe (method/train_pointmnist.py
+# defaults: Table 3 of the paper) into checkpoints/npa/seed<k>/model.pt and
+# writes checkpoints/npa/predictor.json, which the evaluators use to run the
+# model on their own inputs (method/predict_pointmnist.py: zero initial state,
+# 24 stochastic updates with update probability 0.5, particle-mean readout).
 #
 # Usage:
-#   bash scripts/method.sh
+#   bash scripts/method.sh                        # seeds 0 1 2
+#   SEEDS="0" DEVICE=cuda:1 bash scripts/method.sh
+# Resumable: an interrupted run continues from checkpoints/_train_state/.
 
 set -e
-
 cd /home/user
 
-N_POINTS="${N_POINTS:-512}"
-TRAIN_SIZE="${TRAIN_SIZE:-10000}"
-TEST_SIZE="${TEST_SIZE:-2000}"
-EPOCHS="${EPOCHS:-8}"
-BATCH_SIZE="${BATCH_SIZE:-8}"
-LR="${LR:-0.001}"
-WEIGHT_DECAY="${WEIGHT_DECAY:-0.1}"
-POOL_SIZE="${POOL_SIZE:-1024}"
-RESET_PROB="${RESET_PROB:-0.1}"
-OVERFLOW_WEIGHT="${OVERFLOW_WEIGHT:-0.001}"
-VALIDATION_SIZE="${VALIDATION_SIZE:-1000}"
-OUT_DIR="${OUT_DIR:-checkpoints/pointmnist_npa}"
-SCORE_OUT="${SCORE_OUT:-scoring/scores.json}"
-BASELINE_OUT_DIR="${BASELINE_OUT_DIR:-}"
-RUN_ROBUSTNESS="${RUN_ROBUSTNESS:-1}"
-UPDATE_PROBS="${UPDATE_PROBS:-1.0,0.5,0.25}"
-RESUME="${RESUME:-}"
-EPOCH_OFFSET="${EPOCH_OFFSET:-0}"
-RESUME_ARGS=()
-if [ -n "${RESUME}" ]; then
-  RESUME_ARGS=(--resume "${RESUME}")
-fi
-ROBUSTNESS_ARGS=()
-BASELINE_ARGS=(--baseline-metrics "" --baseline-predictions "")
-if [ -n "${BASELINE_OUT_DIR}" ]; then
-  BASELINE_ARGS=(
-    --baseline-metrics "${BASELINE_OUT_DIR}/metrics.json"
-    --baseline-predictions "${BASELINE_OUT_DIR}/predictions.npz"
-  )
-fi
+SEEDS="${SEEDS:-0 1 2}"
+OUT="${OUT:-checkpoints/npa}"
+DEVICE="${DEVICE:-cuda}"
 
-python data/prepare_pointmnist.py \
-  --n-points "${N_POINTS}" \
-  --max-train "${TRAIN_SIZE}" \
-  --max-test "${TEST_SIZE}" \
-  --seed 0
+python data/prepare_pointmnist.py
 
-python method/train_pointmnist.py \
-  --n-points "${N_POINTS}" \
-  --train-size "${TRAIN_SIZE}" \
-  --test-size "${TEST_SIZE}" \
-  --epochs "${EPOCHS}" \
-  --batch-size "${BATCH_SIZE}" \
-  --lr "${LR}" \
-  --weight-decay "${WEIGHT_DECAY}" \
-  --pool-size "${POOL_SIZE}" \
-  --reset-prob "${RESET_PROB}" \
-  --overflow-weight "${OVERFLOW_WEIGHT}" \
-  --validation-size "${VALIDATION_SIZE}" \
-  --epoch-offset "${EPOCH_OFFSET}" \
-  --out-dir "${OUT_DIR}" \
-  "${RESUME_ARGS[@]}"
+runs=()
+for s in ${SEEDS}; do
+  python method/train_pointmnist.py \
+    --seed "${s}" \
+    --device "${DEVICE}" \
+    --out-dir "${OUT}/seed${s}" \
+    --work-dir "checkpoints/_train_state/$(basename "${OUT}")_seed${s}" \
+    --snapshots 5000
+  runs+=("seed${s}")
+done
 
-if [ "${RUN_ROBUSTNESS}" != "0" ]; then
-  python method/evaluate_checkpoint.py \
-    --checkpoint "${OUT_DIR}/model.pt" \
-    --out-dir "${OUT_DIR}" \
-    --n-points "${N_POINTS}" \
-    --test-size "${TEST_SIZE}" \
-    --batch-size "${BATCH_SIZE}" \
-    --steps 24 \
-    --update-probs "${UPDATE_PROBS}"
-  ROBUSTNESS_ARGS=(--npa-robustness "${OUT_DIR}/robustness_update_prob.npz")
-elif [ -f "${OUT_DIR}/robustness_update_prob.npz" ]; then
-  ROBUSTNESS_ARGS=(--npa-robustness "${OUT_DIR}/robustness_update_prob.npz")
-fi
-
-bash scripts/evaluate.sh \
-  --n-points "${N_POINTS}" \
-  --test-size "${TEST_SIZE}" \
-  --npa-metrics "${OUT_DIR}/metrics.json" \
-  --npa-predictions "${OUT_DIR}/predictions.npz" \
-  "${ROBUSTNESS_ARGS[@]}" \
-  "${BASELINE_ARGS[@]}" \
-  --out "${SCORE_OUT}"
+python method/make_submission.py --dir "${OUT}" --runs "${runs[@]}"

@@ -1,14 +1,10 @@
 #!/bin/bash
-# Evaluate method prediction artifacts on the visible train slice.
-#
-# Mirrors scripts/evaluate.sh's contract: standalone, method-agnostic, and
-# writes a scoring JSON file. Defaults enumerate scoreable checkpoint
-# directories instead of assuming one fixed method name.
+# Score every submission in checkpoints/ (each checkpoints/<name>/predictor.json)
+# on the visible development slice: MNIST training images 55,000-59,999,
+# converted to point clouds by eval/train/. Writes scoring/scores_train.json.
+# Takes no arguments; --checkpoints-dir DIR scores another directory.
 
 set -e
-
 cd /home/user
-
 mkdir -p scoring
-
 python eval/train/evaluate_pointmnist_split.py "$@"

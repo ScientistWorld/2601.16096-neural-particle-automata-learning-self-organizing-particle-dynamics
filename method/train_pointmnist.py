@@ -1,255 +1,235 @@
 #!/usr/bin/env python3
-"""Train and evaluate the NPA PointMNIST classifier."""
+"""Train the PointMNIST NPA with the paper's recipe (Sec. 3.2.3, 4.3, Table 3).
+
+Defaults follow Table 3 for point-cloud classification: 512 particles,
+SPH radius 0.1, 16 channels, MLP width 256, rollout length T ~ U[12, 24],
+batch 64, 50k iterations, learning rate 1e-3, weight decay 0.1, pool 1024,
+stochastic update probability 0.5, and the per-particle L2 loss against the
+one-hot target (Sec. 4.3) plus the NCA overflow regulariser. Training uses
+the NCA state pool: each batch is drawn from a pool of 1024 (digit, state)
+entries; a fraction of the drawn entries is replaced by fresh training digits
+with zero state, and the evolved states are written back, so states persist
+across iterations.
+
+Details the paper leaves open and the values used here: AdamW, gradient-norm
+clipping at 1.0, overflow weight 1e-3, pool replacement probability 0.25 per
+drawn entry, and a step learning-rate decay (x0.3 at 50% and 80% of the
+iterations). The final iterate is kept (no checkpoint selection).
+
+Writes <out-dir>/model.pt ({"model": state_dict, "config": ...}) and
+<out-dir>/train_log.jsonl. Resumable state lives in <work-dir>.
+"""
 
 from __future__ import annotations
 
 import argparse
 import json
-import random
+import os
+import time
 from pathlib import Path
 
 import numpy as np
 import torch
-from torch.utils.data import DataLoader, Dataset, TensorDataset
+import torch.nn.functional as F
 
-from npa import NPAClassifier, count_parameters, overflow_loss
-
-
-def load_npz(path: str | Path) -> TensorDataset:
-    data = np.load(path)
-    x = torch.from_numpy(data["points"]).float()
-    y = torch.from_numpy(data["labels"]).long()
-    return TensorDataset(x, y)
+from npa import NPAClassifier, count_parameters, load_model, overflow_loss, sph_geometry
 
 
-def split_train_validation(dataset: Dataset, validation_size: int, seed: int) -> tuple[Dataset, Dataset | None]:
-    """Create a deterministic validation split from training data only."""
-    if validation_size <= 0:
-        return dataset, None
-    validation_size = min(validation_size, max(len(dataset) - 1, 0))
-    if validation_size == 0:
-        return dataset, None
-    rng = np.random.default_rng(seed)
-    indices = np.arange(len(dataset))
-    rng.shuffle(indices)
-    val_indices = indices[:validation_size].tolist()
-    train_indices = indices[validation_size:].tolist()
-    return torch.utils.data.Subset(dataset, train_indices), torch.utils.data.Subset(dataset, val_indices)
-
-
-class IndexedTensorDataset(Dataset):
-    def __init__(self, base: Dataset) -> None:
-        self.base = base
-
-    def __len__(self) -> int:
-        return len(self.base)
-
-    def __getitem__(self, idx: int) -> tuple[int, torch.Tensor, torch.Tensor]:
-        points, label = self.base[idx]
-        return idx, points, label
-
-
-def evaluate(
-    model: NPAClassifier,
-    loader: DataLoader,
-    steps: int,
-    device: torch.device,
-    predictions_path: Path | None = None,
-) -> tuple[float, float]:
-    model.eval()
-    total = 0
-    correct = 0
-    mse_sum = 0.0
-    all_pred = []
-    all_logits = []
-    with torch.no_grad():
-        for points, labels in loader:
-            points = points.to(device)
-            labels = labels.to(device)
-            logits_per_particle = model.particle_logits(points, steps=steps, update_prob=1.0)
-            logits = logits_per_particle.mean(dim=1)
-            pred = logits.argmax(dim=-1)
-            all_pred.append(pred.cpu().numpy())
-            all_logits.append(logits.cpu().numpy())
-            correct += int((pred == labels).sum().item())
-            total += int(labels.numel())
-            target = torch.nn.functional.one_hot(labels, num_classes=10).float()
-            mse_sum += float(torch.nn.functional.mse_loss(logits, target, reduction="sum").item())
-    if predictions_path is not None:
-        predictions_path.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(
-            predictions_path,
-            predictions=np.concatenate(all_pred, axis=0).astype(np.int64),
-            logits=np.concatenate(all_logits, axis=0).astype(np.float32),
-        )
-    return correct / max(total, 1), mse_sum / max(total, 1)
+def parse_ints(text: str) -> list[int]:
+    return [int(t) for t in text.split(",") if t.strip()]
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--data-dir", default="data/pointmnist")
-    parser.add_argument("--out-dir", default="checkpoints/pointmnist_npa")
-    parser.add_argument("--n-points", type=int, default=512)
-    parser.add_argument("--train-size", type=int, default=None)
-    parser.add_argument("--test-size", type=int, default=None)
-    parser.add_argument("--batch-size", type=int, default=32)
-    parser.add_argument("--epochs", type=int, default=5)
-    parser.add_argument("--steps-min", type=int, default=12)
-    parser.add_argument("--steps-max", type=int, default=24)
-    parser.add_argument("--eval-steps", type=int, default=24)
-    parser.add_argument("--channels", type=int, default=16)
-    parser.add_argument("--hidden", type=int, default=256)
-    parser.add_argument("--eps", type=float, default=0.1)
-    parser.add_argument("--lr", type=float, default=1e-3)
-    parser.add_argument("--weight-decay", type=float, default=0.1)
-    parser.add_argument("--pool-size", type=int, default=1024)
-    parser.add_argument("--reset-prob", type=float, default=0.1)
-    parser.add_argument("--overflow-weight", type=float, default=1e-3)
-    parser.add_argument("--validation-size", type=int, default=1000)
-    parser.add_argument("--seed", type=int, default=0)
-    parser.add_argument("--resume", default=None, help="Optional checkpoint path to continue training from.")
-    parser.add_argument("--epoch-offset", type=int, default=0, help="Epoch number offset for resumed runs.")
-    args = parser.parse_args()
+    p = argparse.ArgumentParser()
+    p.add_argument("--data", default="data/downloads/pointmnist/pointmnist_train_512.npz")
+    p.add_argument("--train-range", default="0,55000", help="MNIST training images used for training")
+    p.add_argument("--monitor-range", default="55000,56000", help="logged only, never used for selection")
+    p.add_argument("--out-dir", required=True)
+    p.add_argument("--work-dir", required=True)
+    p.add_argument("--device", default="cuda")
+    p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--iterations", type=int, default=50000)
+    p.add_argument("--batch-size", type=int, default=64)
+    p.add_argument("--pool-size", type=int, default=1024)
+    p.add_argument("--replace-prob", type=float, default=0.25)
+    p.add_argument("--steps-min", type=int, default=12)
+    p.add_argument("--steps-max", type=int, default=24)
+    p.add_argument("--update-prob", type=float, default=0.5)
+    p.add_argument("--n-points", default="512", help="comma list; each batch uses one, as the FPS prefix")
+    p.add_argument("--channels", type=int, default=16)
+    p.add_argument("--hidden", type=int, default=256)
+    p.add_argument("--eps", type=float, default=0.1)
+    p.add_argument("--lr", type=float, default=1e-3)
+    p.add_argument("--weight-decay", type=float, default=0.1)
+    p.add_argument("--lr-milestones", default="0.5,0.8", help="fractions of --iterations")
+    p.add_argument("--lr-gamma", type=float, default=0.3)
+    p.add_argument("--overflow-weight", type=float, default=1e-3)
+    p.add_argument("--clip", type=float, default=1.0)
+    p.add_argument("--init", default=None, help="start from these model weights (fine-tuning)")
+    p.add_argument("--snapshots", default="", help="comma list of iterations whose weights are kept in work-dir")
+    p.add_argument("--log-every", type=int, default=500)
+    p.add_argument("--save-every", type=int, default=2500)
+    p.add_argument("--monitor-every", type=int, default=5000)
+    args = p.parse_args()
 
-    random.seed(args.seed)
-    np.random.seed(args.seed)
-    torch.manual_seed(args.seed)
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-
-    train_ds = load_npz(Path(args.data_dir) / f"pointmnist_train_{args.n_points}.npz")
-    test_ds = load_npz(Path(args.data_dir) / f"pointmnist_test_{args.n_points}.npz")
-    if args.train_size:
-        train_ds = torch.utils.data.Subset(train_ds, list(range(min(args.train_size, len(train_ds)))))
-    if args.test_size:
-        test_ds = torch.utils.data.Subset(test_ds, list(range(min(args.test_size, len(test_ds)))))
-    train_ds, val_ds = split_train_validation(train_ds, args.validation_size, args.seed)
-
-    train_loader = DataLoader(
-        IndexedTensorDataset(train_ds),
-        batch_size=args.batch_size,
-        shuffle=True,
-        num_workers=2,
-        pin_memory=True,
-    )
-    val_loader = None
-    if val_ds is not None:
-        val_loader = DataLoader(val_ds, batch_size=args.batch_size, shuffle=False, num_workers=2, pin_memory=True)
-    test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False, num_workers=2, pin_memory=True)
-
-    model = NPAClassifier(channels=args.channels, hidden=args.hidden, eps=args.eps).to(device)
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
-    out_dir = Path(args.out_dir)
+    device = torch.device(args.device if torch.cuda.is_available() else "cpu")
+    if device.type == "cuda":
+        torch.cuda.set_device(device)
+    out_dir, work_dir = Path(args.out_dir), Path(args.work_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    work_dir.mkdir(parents=True, exist_ok=True)
+    if (out_dir / "model.pt").exists() and (work_dir / "done").exists():
+        print(f"{out_dir}/model.pt already trained; skipping", flush=True)
+        return
 
-    history = []
-    best_metrics: dict | None = None
-    pool_size = min(args.pool_size, len(train_ds))
-    state_pool = torch.zeros(pool_size, args.n_points, args.channels, dtype=torch.float32)
-    pool_owner = torch.full((pool_size,), -1, dtype=torch.long)
-    if args.resume:
-        try:
-            checkpoint = torch.load(args.resume, map_location=device, weights_only=False)
-        except TypeError:
-            checkpoint = torch.load(args.resume, map_location=device)
-        model.load_state_dict(checkpoint["model"])
-        best_metrics = checkpoint.get("metrics")
-        print(json.dumps({"resumed_from": args.resume, "previous_best": best_metrics}), flush=True)
+    torch.manual_seed(args.seed)
+    np.random.seed(args.seed)
+    gen = torch.Generator().manual_seed(args.seed)
 
-    for epoch in range(1, args.epochs + 1):
-        reported_epoch = args.epoch_offset + epoch
+    with np.load(args.data) as data:
+        all_points = data["points"]
+        all_labels = data["labels"]
+    lo, hi = parse_ints(args.train_range)
+    points = torch.from_numpy(np.ascontiguousarray(all_points[lo:hi])).to(device)
+    labels = torch.from_numpy(all_labels[lo:hi].astype(np.int64)).to(device)
+    mlo, mhi = parse_ints(args.monitor_range)
+    mon_points = torch.from_numpy(np.ascontiguousarray(all_points[mlo:mhi])).to(device)
+    mon_labels = torch.from_numpy(all_labels[mlo:mhi].astype(np.int64)).to(device)
+    n_train, n_max = points.shape[0], points.shape[1]
+    n_choices = parse_ints(args.n_points)
+    assert all(0 < n <= n_max for n in n_choices)
+
+    if args.init:
+        model = load_model(args.init, device)
         model.train()
-        for idx, points, labels in train_loader:
-            points = points.to(device)
-            labels = labels.to(device)
-            pool_idx = (idx % pool_size).long()
-            init_state = state_pool[pool_idx].to(device)
-            same_owner = pool_owner[pool_idx].to(device) == idx.to(device)
-            if not bool(same_owner.all().item()):
-                init_state = init_state.clone()
-                init_state[~same_owner] = 0.0
-            if args.reset_prob > 0:
-                reset_mask = torch.rand(init_state.shape[0], device=device) < args.reset_prob
-                init_state = init_state.clone()
-                init_state[reset_mask] = 0.0
-            steps = random.randint(args.steps_min, args.steps_max)
-            final_state, delta_norm = model.rollout(
-                points,
-                steps=steps,
-                update_prob=0.5,
-                initial_state=init_state,
-                return_delta_norm=True,
-            )
-            logits_per_particle = model.readout(final_state)
-            target = torch.nn.functional.one_hot(labels, num_classes=10).float()
-            consensus_target = target[:, None, :].expand_as(logits_per_particle)
-            loss = (
-                torch.nn.functional.mse_loss(logits_per_particle, consensus_target)
-                + args.overflow_weight * overflow_loss(final_state)
-                + 1e-5 * delta_norm
-            )
+    else:
+        model = NPAClassifier(channels=args.channels, hidden=args.hidden, eps=args.eps).to(device)
+    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.weight_decay)
+    milestones = [int(float(f) * args.iterations) for f in args.lr_milestones.split(",") if f.strip()]
+    sched = torch.optim.lr_scheduler.MultiStepLR(opt, milestones=milestones, gamma=args.lr_gamma)
+
+    pool_ids = torch.randint(0, n_train, (args.pool_size,), generator=gen)
+    pool_state = torch.zeros(args.pool_size, n_max, model.channels, device=device)
+    start_it = 0
+    state_path = work_dir / "train_state.pt"
+    if state_path.exists():
+        st = torch.load(state_path, map_location="cpu", weights_only=False)
+        model.load_state_dict(st["model"])
+        opt.load_state_dict(st["opt"])
+        sched.load_state_dict(st["sched"])
+        pool_ids = st["pool_ids"].cpu()
+        pool_state = st["pool_state"].to(device)
+        gen.set_state(st["gen"].cpu())
+        torch.set_rng_state(st["cpu_rng"].cpu())
+        if device.type == "cuda" and st.get("cuda_rng") is not None:
+            torch.cuda.set_rng_state(st["cuda_rng"].cpu(), device)
+        start_it = int(st["iteration"])
+        print(f"resumed from {state_path} at iteration {start_it}", flush=True)
+
+    snapshots = set(parse_ints(args.snapshots))
+    log_path = out_dir / "train_log.jsonl"
+
+    def save_state(it: int) -> None:
+        tmp = state_path.with_suffix(".tmp")
+        torch.save(
+            {
+                "model": model.state_dict(),
+                "opt": opt.state_dict(),
+                "sched": sched.state_dict(),
+                "pool_ids": pool_ids,
+                "pool_state": pool_state,
+                "gen": gen.get_state(),
+                "cpu_rng": torch.get_rng_state(),
+                "cuda_rng": torch.cuda.get_rng_state(device) if device.type == "cuda" else None,
+                "iteration": it,
+            },
+            tmp,
+        )
+        os.replace(tmp, state_path)
+
+    def save_model(path: Path) -> None:
+        tmp = path.with_suffix(".tmp")
+        torch.save({"model": model.state_dict(), "config": model.config()}, tmp)
+        os.replace(tmp, path)
+
+    @torch.no_grad()
+    def monitor() -> float:
+        model.eval()
+        g = torch.Generator().manual_seed(1234)
+        correct = 0
+        for s in range(0, mon_points.shape[0], 250):
+            sc = model.class_scores(mon_points[s : s + 250], steps=args.steps_max, update_prob=args.update_prob, generator=g)
+            correct += int((sc.argmax(dim=1) == mon_labels[s : s + 250]).sum())
+        model.train()
+        return correct / mon_points.shape[0]
+
+    def log(row: dict) -> None:
+        print(json.dumps(row), flush=True)
+        with log_path.open("a") as f:
+            f.write(json.dumps(row) + "\n")
+
+    if start_it == 0:
+        log_path.unlink(missing_ok=True)
+        log({"event": "start", "parameter_count": count_parameters(model), "n_train": n_train, **vars(args)})
+
+    model.train()
+    t0 = time.time()
+    loss_acc, n_acc, skipped = 0.0, 0, 0
+    for it in range(start_it, args.iterations):
+        batch = torch.randperm(args.pool_size, generator=gen)[: args.batch_size]
+        replace = torch.rand(args.batch_size, generator=gen) < args.replace_prob
+        if bool(replace.any()):
+            fresh = batch[replace]
+            pool_ids[fresh] = torch.randint(0, n_train, (fresh.shape[0],), generator=gen)
+            pool_state[fresh.to(device)] = 0.0
+        n = n_choices[int(torch.randint(0, len(n_choices), (1,), generator=gen))]
+        steps = int(torch.randint(args.steps_min, args.steps_max + 1, (1,), generator=gen))
+        ids = pool_ids[batch].to(device)
+        bdev = batch.to(device)
+        x = points[ids, :n]
+        y = labels[ids]
+        s0 = pool_state[bdev, :n]
+
+        geom = sph_geometry(x, model.eps)
+        s_final = model.rollout(geom, s0, steps, args.update_prob)
+        logits = model.readout(s_final)
+        target = F.one_hot(y, num_classes=logits.shape[-1]).to(logits.dtype)[:, None, :].expand_as(logits)
+        loss = F.mse_loss(logits, target) + args.overflow_weight * overflow_loss(s_final)
+
+        if not torch.isfinite(loss):
+            skipped += 1
+            pool_state[bdev] = 0.0
+            opt.zero_grad(set_to_none=True)
+        else:
             opt.zero_grad(set_to_none=True)
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            torch.nn.utils.clip_grad_norm_(model.parameters(), args.clip)
             opt.step()
-            state_pool[pool_idx] = final_state.detach().cpu()
-            pool_owner[pool_idx] = idx.cpu()
-        selection_loader = val_loader if val_loader is not None else test_loader
-        selection_acc, selection_mse = evaluate(model, selection_loader, steps=args.eval_steps, device=device)
-        row = {
-            "epoch": reported_epoch,
-            "selection_accuracy": selection_acc,
-            "selection_l2_mse": selection_mse,
-        }
-        if val_loader is not None:
-            row["val_accuracy"] = selection_acc
-            row["val_l2_mse"] = selection_mse
-        history.append(row)
-        print(json.dumps(row), flush=True)
-        current = {
-            "selection_accuracy": selection_acc,
-            "selection_l2_mse": selection_mse,
-            "parameter_count": count_parameters(model),
-            "n_points": args.n_points,
-            "eval_steps": args.eval_steps,
-            "train_examples": len(train_ds),
-            "validation_examples": 0 if val_ds is None else len(val_ds),
-            "test_examples": len(test_ds),
-            "pool_size": pool_size,
-            "reset_prob": args.reset_prob,
-            "best_epoch": reported_epoch,
-        }
-        if val_loader is not None:
-            current["val_accuracy"] = selection_acc
-            current["val_l2_mse"] = selection_mse
-        previous_selection = None if best_metrics is None else best_metrics.get(
-            "selection_accuracy", best_metrics.get("val_accuracy", best_metrics.get("test_accuracy", -1.0))
-        )
-        if best_metrics is None or selection_acc > previous_selection:
-            best_metrics = current
-            torch.save({"model": model.state_dict(), "args": vars(args), "metrics": current}, out_dir / "model.pt")
+            pool_state[bdev, :n] = s_final.detach()
+            loss_acc += float(loss.detach())
+            n_acc += 1
+        sched.step()
 
-    assert best_metrics is not None
-    try:
-        checkpoint = torch.load(out_dir / "model.pt", map_location=device, weights_only=False)
-    except TypeError:
-        checkpoint = torch.load(out_dir / "model.pt", map_location=device)
-    model.load_state_dict(checkpoint["model"])
-    test_acc, test_mse = evaluate(
-        model,
-        test_loader,
-        steps=args.eval_steps,
-        device=device,
-        predictions_path=out_dir / "predictions.npz",
-    )
-    metrics = best_metrics | {
-        "final_selection_accuracy": history[-1]["selection_accuracy"],
-        "test_accuracy": test_acc,
-        "test_l2_mse": test_mse,
-        "final_test_accuracy": test_acc,
-    }
-    torch.save({"model": model.state_dict(), "args": vars(args), "metrics": metrics}, out_dir / "model.pt")
-    with (out_dir / "metrics.json").open("w") as f:
-        json.dump(metrics, f, indent=2)
+        done_it = it + 1
+        if done_it % args.log_every == 0:
+            log({
+                "iteration": done_it,
+                "loss": loss_acc / max(n_acc, 1),
+                "lr": sched.get_last_lr()[0],
+                "skipped": skipped,
+                "sec_per_it": (time.time() - t0) / (done_it - start_it),
+            })
+            loss_acc, n_acc = 0.0, 0
+        if done_it in snapshots:
+            save_model(work_dir / f"model_it{done_it}.pt")
+        if done_it % args.monitor_every == 0 or done_it == args.iterations:
+            log({"iteration": done_it, "monitor_accuracy": monitor()})
+        if done_it % args.save_every == 0 and done_it < args.iterations:
+            save_state(done_it)
+
+    save_model(out_dir / "model.pt")
+    (work_dir / "done").write_text("ok\n")
+    log({"event": "done", "iterations": args.iterations, "skipped": skipped, "minutes": (time.time() - t0) / 60})
 
 
 if __name__ == "__main__":

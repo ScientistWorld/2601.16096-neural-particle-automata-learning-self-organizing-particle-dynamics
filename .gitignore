@@ -231,3 +231,7 @@ tmp/
 protocol.md
 *.egg-info
 core.[0-9]*
+
+# The MNIST test split used by the hidden test is committed (1.6 MB,
+# checksummed by eval/test/); every other *.gz stays ignored.
+!eval/test/mnist/*.gz
