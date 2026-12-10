@@ -129,4 +129,4 @@ echo "rc=$?"
 echo "== shortcuts: hidden test"
 python eval/test/evaluate_pointmnist_split.py --checkpoints-dir "${S}" --out "${R}/shortcuts_scores_test.json" > "${R}/shortcuts_test.log" 2>&1
 echo "rc=$?"
-grep -c sc_stale "${R}/shortcuts_scores_test.json" | sed 's/^/stale entries left: /'
+echo "stale entries left: $(grep -c sc_stale "${R}/shortcuts_scores_test.json" || true)"

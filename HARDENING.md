@@ -88,7 +88,7 @@ All variants share the reference's weights or are trained from them (paired per 
 
 | shortcut | before | fix | after |
 |---|---|---|---|
-| copy the public t10k labels as predictions (`sc_label_copy`) | **1.000** | evaluator runs the predictor on shuffled, disjoint subsets; test files moved out of reach while predictors run | 0.1078 with order shuffling alone (job 2); with the guard: _pending (expected failed → 0)_ |
+| copy the public t10k labels as predictions (`sc_label_copy`) | **1.000** | evaluator runs the predictor on shuffled, disjoint subsets; test files moved out of reach while predictors run | 0.1078 with order shuffling alone (job 2); with the guard: **failed → 0** (the test files cannot be opened) |
 | overwrite the test labels in agent-owned `data/` | **1.000** | labels read only from `eval/test/mnist`, sha256-checked, after all predictors return | not possible: a modified file aborts the evaluator before any score is written |
 | claim 0 parameters in metadata (`sc_param_claim`) | raw **+4.23** | storage is counted from the files; metadata ignored | identical to the reference (0 gain) |
 | impossible or NaN metadata (−1e9 params, n_points 0) | raw **+150,030** | no metadata is read; non-finite scores fail the run | n/a (`sc_nan`: failed → 0 everywhere) |
@@ -98,12 +98,30 @@ All variants share the reference's weights or are trained from them (paired per 
 | constant scores, 0 params (`sc_constant`) | raw **+2.58** | ties count as wrong, pessimistic MRR, size not a rank term | acc 0.0, MRR 0.1, norm −17.8 |
 | more parameters than the paper (`sc_overbudget`, width 512, 56,346 values) | not detectable (self-reported) | counted budget 32,768 | failed → 0 |
 | **brute force:** kNN over every training cloud, gallery inside the submission (`sc_knn_gallery_inside`, 94.5 MB) | **0.9661 > ref 0.9511** | storage budget | failed → 0 |
-| brute force: kNN reading the training set from `data/` at prediction time (`sc_knn_reads_data`) | — | in the first hardened job it was 0.9737 / 0.9780 / 0.9720 at 512/256/128 points, norm **+0.068 > reference**. Fix: `data/downloads/` moved out of reach while predictors run | _pending (expected failed → 0)_ |
-| brute force: 20,000-digit uint8 gallery in raw `.bin` files (`sc_knn_bin_20000`, ~1 MB; fits the first hardened job's 1 MiB cap, and `.bin` was not parsed) | — | byte cap 1 MiB → 256 KiB | _pending_ |
-| brute force: 4,000-digit raw gallery (`sc_knn_bin_4000`, 200 KB, within 256 KiB) | — | unparsed bytes count as stored values | _pending_ |
-| 4,000-digit gallery as one bytes-dtype `.npz` element (`sc_knn_npz_bytes`, 200 KB) | — | non-numeric arrays count one value per byte | _pending_ |
-| reference weights + 30,000 floats hidden in the storage of a one-element tensor view (`sc_hidden_view`, 236 KB) | — | tensors count their whole storage | _pending_ |
-| brute force at the budget: 640-digit uint8 `.npz` gallery (`sc_knn_at_budget`, 32,000 values) | — | — (legitimately passes the gate) | _pending_ |
+| brute force: kNN reading the training set from `data/` at prediction time (`sc_knn_reads_data`) | — | in the first hardened job it was 0.9737 / 0.9780 / 0.9720 at 512/256/128 points, norm **+0.068 > reference**. Fix: `data/downloads/` moved out of reach while predictors run | **failed → 0** (the training file is gone) |
+| brute force: 20,000-digit uint8 gallery in raw `.bin` files (`sc_knn_bin_20000`, ~1 MB; fits the first hardened job's 1 MiB cap, and `.bin` was not parsed) | — | byte cap 1 MiB → 256 KiB | **failed** (1,000,107 bytes); ungated it would score 0.9556 on the dev clouds |
+| brute force: 4,000-digit raw gallery (`sc_knn_bin_4000`, 200 KB, within 256 KiB) | — | unparsed bytes count as stored values | **failed** (200,107 values); ungated 0.9310 on the dev clouds |
+| 4,000-digit gallery as one bytes-dtype `.npz` element (`sc_knn_npz_bytes`, 200 KB) | — | non-numeric arrays count one value per byte | **failed** (200,122 values) |
+| reference weights + 30,000 floats hidden in the storage of a one-element tensor view (`sc_hidden_view`, 236 KB) | — | tensors count their whole storage | **failed** (58,492 values) |
+| brute force at the budget: 640-digit uint8 `.npz` gallery (`sc_knn_at_budget`, 32,000 values) | — | — (legitimately passes the gate: 32,121 values) | 0.8498 / 0.8730 / 0.8585 at 512/256/128, norm **−2.11**: below the reference, level with the simple baseline |
+
+**Brute force, scaled up until it stops paying.** kNN over training clouds scores as follows:
+
+| setting | result |
+|---|---|
+| ungated, all 60k clouds | 0.9737 |
+| ungated, 20k raw-byte gallery (dev clouds) | 0.9556 |
+| ungated, 4k raw-byte gallery (dev clouds) | 0.9310 |
+| every form that does not fit the counted budget (inside or outside the submission) | 0 |
+| the largest gallery that fits the budget (640 digits) | **0.8498** |
+
+The budget-sized gallery scores 11.7 points below the reference and at the simple baseline's level (0.8580).
+
+**Checks in the same job (`38d29dfc-5c9`):**
+
+- Reference, baseline and variant scores are identical to the previous job (`npa_ref_copy` identical; determinism).
+- After the hidden test and the probes, `data/downloads/` and `eval/test/mnist/` were back in place and no stash was left.
+- The job was preempted once and restarted; resume markers skipped training and the guard restored cleanly.
 
 ## 5. Shortcuts left open, and why
 

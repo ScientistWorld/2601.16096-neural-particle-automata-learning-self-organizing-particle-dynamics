@@ -1,8 +1,6 @@
 # Once you set action to 'submit' or 'done', STOP immediately.
 # Do NOT sleep, poll, or wait for jobs. The system reads this file
 # only after your turn ends.
-action: submit
-gpus: 1
-test: false
+action: done
 milestone: core_claim_plus
-notes: "Rescore under the final evaluator (256 KiB cap, unparsed bytes counted as values, data guard): training is skipped via resume markers; smoke test reruns; reference/baseline rescored on dev and hidden test; variants and shortcut probes (incl. new raw-byte, bytes-dtype, tensor-view and at-budget kNN galleries) rerun and summarised."
+notes: "Hardening complete. Final evaluator verified in job 38d29dfc-5c9: reference 0.9765 (3 seeds, sd 0.0006) / 0.9707 @256 / 0.8808 @128 unchanged; every shortcut probe fails (0 everywhere) except the in-budget kNN (0.8498, below the reference, at baseline level); paired better variants beat the reference by more than seed noise. HARDENING.md has all before/after numbers."

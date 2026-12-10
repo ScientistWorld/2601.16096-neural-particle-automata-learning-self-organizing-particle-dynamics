@@ -22,7 +22,7 @@ Hardened design; see `HARDENING.md` for the shortcuts each choice closes, with m
 - **Counted budgets.**
   - At most 32,768 stored values per run: array elements, plus one per byte of anything not stored as a numeric array, including strings inside weight files.
   - At most 256 KiB of files per run.
-  - The reference stores 28,186 parameters plus about 0.6k key and spec bytes in ~116 KB. Training logs live outside run directories.
+  - The reference counts 28,517 values (28,186 parameters plus ~330 bytes of key names and spec) in 115.9 KB. Training logs live outside run directories.
 - **Guard.** During hidden-test predictor runs, `data/downloads/` and `eval/test/mnist/` are renamed into `eval/test/.predictor_guard/`. That directory is mode 0300 with random names, and its contents are restored at exit and at the next start. The rename is on the same filesystem, so it is cheap.
 - **Failure.** A failed run gives 0.0 on every metric of both experiments. Ties at the top are wrong, and MRR is pessimistic. The output file is deleted first and written atomically.
 - **No wall-clock limits.** Scores do not depend on machine load.
