@@ -5,4 +5,4 @@ action: submit
 gpus: 1
 test: false
 milestone: core_claim_plus
-notes: "Resume after node loss: training is done (resume markers skip it); score reference/baseline on dev slice and hidden test, run variant and shortcut probes, summarise."
+notes: "Rescore under the final evaluator (256 KiB cap, unparsed bytes counted as values, data guard): training is skipped via resume markers; smoke test reruns; reference/baseline rescored on dev and hidden test; variants and shortcut probes (incl. new raw-byte, bytes-dtype, tensor-view and at-budget kNN galleries) rerun and summarised."
