@@ -1,0 +1,18 @@
+{
+  "spread": {
+    "pointmnist_classification.test_accuracy": 0.08218869014343522,
+    "pointmnist_classification.balanced_accuracy": 0.08318868627337792,
+    "pointmnist_classification.worst_class_recall": 0.18122866980108662,
+    "pointmnist_classification.mean_reciprocal_rank": 0.050048443111427705,
+    "pointmnist_resolution_robustness.accuracy_256_points": 0.09408653534976344,
+    "pointmnist_resolution_robustness.accuracy_128_points": 0.1315909451950654
+  },
+  "reference": {
+    "pointmnist_classification.test_accuracy": 0.9765,
+    "pointmnist_classification.balanced_accuracy": 0.9763806610454654,
+    "pointmnist_classification.worst_class_recall": 0.9407894736842106,
+    "pointmnist_classification.mean_reciprocal_rank": 0.9865541666666667,
+    "pointmnist_resolution_robustness.accuracy_256_points": 0.9706666666666667,
+    "pointmnist_resolution_robustness.accuracy_128_points": 0.8808333333333334
+  }
+}

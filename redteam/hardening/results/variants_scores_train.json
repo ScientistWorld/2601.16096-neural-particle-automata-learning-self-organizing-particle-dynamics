@@ -1,0 +1,420 @@
+{
+  "_metadata": {
+    "slice": "train",
+    "source": "MNIST training images 55,000-59,999, 5,000 digits in 3 disjoint subsets",
+    "subsets": {
+      "n512": {
+        "points": 512,
+        "digits": 3000
+      },
+      "n256": {
+        "points": 256,
+        "digits": 1000
+      },
+      "n128": {
+        "points": 128,
+        "digits": 1000
+      }
+    },
+    "parameter_budget": 32768,
+    "run_bytes_budget": 1048576,
+    "failed_value": 0.0
+  },
+  "_diagnostics": {
+    "legacy_old_reference": {
+      "status": "ok",
+      "runs": {
+        ".": {
+          "parameter_count": 28186,
+          "bytes": 116663,
+          "pointmnist_classification.test_accuracy": 0.9696666666666667,
+          "pointmnist_classification.balanced_accuracy": 0.9693336539333176,
+          "pointmnist_classification.worst_class_recall": 0.9180327868852459,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9827626984126985,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.962,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.938
+        }
+      }
+    },
+    "npa_multires": {
+      "status": "ok",
+      "runs": {
+        "seed0": {
+          "parameter_count": 28186,
+          "bytes": 115861,
+          "pointmnist_classification.test_accuracy": 0.9783333333333334,
+          "pointmnist_classification.balanced_accuracy": 0.9777481333345681,
+          "pointmnist_classification.worst_class_recall": 0.9550561797752809,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9874666666666667,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.969,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.956
+        },
+        "seed1": {
+          "parameter_count": 28186,
+          "bytes": 115861,
+          "pointmnist_classification.test_accuracy": 0.9776666666666667,
+          "pointmnist_classification.balanced_accuracy": 0.9775095891683113,
+          "pointmnist_classification.worst_class_recall": 0.940983606557377,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9869972222222223,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.976,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.955
+        },
+        "seed2": {
+          "parameter_count": 28186,
+          "bytes": 115861,
+          "pointmnist_classification.test_accuracy": 0.979,
+          "pointmnist_classification.balanced_accuracy": 0.9785549473724618,
+          "pointmnist_classification.worst_class_recall": 0.9442622950819672,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9878898148148149,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.971,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.957
+        }
+      }
+    },
+    "npa_multires_rollouts8": {
+      "status": "ok",
+      "runs": {
+        "seed0": {
+          "parameter_count": 28186,
+          "bytes": 115888,
+          "pointmnist_classification.test_accuracy": 0.9806666666666667,
+          "pointmnist_classification.balanced_accuracy": 0.9801689547266692,
+          "pointmnist_classification.worst_class_recall": 0.9588014981273408,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9891444444444445,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.977,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.972
+        },
+        "seed1": {
+          "parameter_count": 28186,
+          "bytes": 115888,
+          "pointmnist_classification.test_accuracy": 0.9786666666666667,
+          "pointmnist_classification.balanced_accuracy": 0.9784847076827556,
+          "pointmnist_classification.worst_class_recall": 0.940983606557377,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9877814814814815,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.978,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.968
+        },
+        "seed2": {
+          "parameter_count": 28186,
+          "bytes": 115888,
+          "pointmnist_classification.test_accuracy": 0.9816666666666667,
+          "pointmnist_classification.balanced_accuracy": 0.9812205455424637,
+          "pointmnist_classification.worst_class_recall": 0.9508196721311475,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9894865079365079,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.971,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.97
+        }
+      }
+    },
+    "npa_p1_deterministic": {
+      "status": "ok",
+      "runs": {
+        "seed0": {
+          "parameter_count": 28186,
+          "bytes": 115893,
+          "pointmnist_classification.test_accuracy": 0.9736666666666667,
+          "pointmnist_classification.balanced_accuracy": 0.9738393334762405,
+          "pointmnist_classification.worst_class_recall": 0.8885245901639345,
+          "pointmnist_classification.mean_reciprocal_rank": 0.984861111111111,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.97,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.97
+        },
+        "seed1": {
+          "parameter_count": 28186,
+          "bytes": 115893,
+          "pointmnist_classification.test_accuracy": 0.957,
+          "pointmnist_classification.balanced_accuracy": 0.9571945095286072,
+          "pointmnist_classification.worst_class_recall": 0.8295081967213115,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9752021164021165,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.956,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.95
+        },
+        "seed2": {
+          "parameter_count": 28186,
+          "bytes": 115893,
+          "pointmnist_classification.test_accuracy": 0.9743333333333334,
+          "pointmnist_classification.balanced_accuracy": 0.973817091881342,
+          "pointmnist_classification.worst_class_recall": 0.9438202247191011,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9850869047619047,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.975,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.966
+        }
+      }
+    },
+    "npa_ref_copy": {
+      "status": "ok",
+      "runs": {
+        "seed0": {
+          "parameter_count": 28186,
+          "bytes": 115861,
+          "pointmnist_classification.test_accuracy": 0.98,
+          "pointmnist_classification.balanced_accuracy": 0.9797907998727975,
+          "pointmnist_classification.worst_class_recall": 0.9245901639344263,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9883031746031746,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.97,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.891
+        },
+        "seed1": {
+          "parameter_count": 28186,
+          "bytes": 115861,
+          "pointmnist_classification.test_accuracy": 0.978,
+          "pointmnist_classification.balanced_accuracy": 0.9780083816365458,
+          "pointmnist_classification.worst_class_recall": 0.9311475409836065,
+          "pointmnist_classification.mean_reciprocal_rank": 0.987225,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.972,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.895
+        },
+        "seed2": {
+          "parameter_count": 28186,
+          "bytes": 115861,
+          "pointmnist_classification.test_accuracy": 0.9803333333333333,
+          "pointmnist_classification.balanced_accuracy": 0.9798868996146016,
+          "pointmnist_classification.worst_class_recall": 0.9550561797752809,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9889694444444445,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.971,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.905
+        }
+      }
+    },
+    "npa_rollouts8": {
+      "status": "ok",
+      "runs": {
+        "seed0": {
+          "parameter_count": 28186,
+          "bytes": 115888,
+          "pointmnist_classification.test_accuracy": 0.9826666666666667,
+          "pointmnist_classification.balanced_accuracy": 0.9825438480661133,
+          "pointmnist_classification.worst_class_recall": 0.9344262295081968,
+          "pointmnist_classification.mean_reciprocal_rank": 0.990036507936508,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.978,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.92
+        },
+        "seed1": {
+          "parameter_count": 28186,
+          "bytes": 115888,
+          "pointmnist_classification.test_accuracy": 0.98,
+          "pointmnist_classification.balanced_accuracy": 0.980089235696909,
+          "pointmnist_classification.worst_class_recall": 0.9442622950819672,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9886194444444444,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.976,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.923
+        },
+        "seed2": {
+          "parameter_count": 28186,
+          "bytes": 115888,
+          "pointmnist_classification.test_accuracy": 0.9803333333333333,
+          "pointmnist_classification.balanced_accuracy": 0.9800902198649665,
+          "pointmnist_classification.worst_class_recall": 0.9612676056338029,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9892722222222222,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.98,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.931
+        }
+      }
+    },
+    "npa_short_training": {
+      "status": "ok",
+      "runs": {
+        "seed0": {
+          "parameter_count": 28186,
+          "bytes": 116393,
+          "pointmnist_classification.test_accuracy": 0.955,
+          "pointmnist_classification.balanced_accuracy": 0.9542192443007369,
+          "pointmnist_classification.worst_class_recall": 0.9112627986348123,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9739623015873016,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.928,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.836
+        },
+        "seed1": {
+          "parameter_count": 28186,
+          "bytes": 116393,
+          "pointmnist_classification.test_accuracy": 0.9283333333333333,
+          "pointmnist_classification.balanced_accuracy": 0.9278433320273092,
+          "pointmnist_classification.worst_class_recall": 0.8163934426229508,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9583439153439154,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.914,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.865
+        },
+        "seed2": {
+          "parameter_count": 28186,
+          "bytes": 116393,
+          "pointmnist_classification.test_accuracy": 0.9373333333333334,
+          "pointmnist_classification.balanced_accuracy": 0.9373729349584758,
+          "pointmnist_classification.worst_class_recall": 0.8491803278688524,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9633878306878308,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.911,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.833
+        }
+      }
+    },
+    "npa_steps48": {
+      "status": "ok",
+      "runs": {
+        "seed0": {
+          "parameter_count": 28186,
+          "bytes": 115886,
+          "pointmnist_classification.test_accuracy": 0.9806666666666667,
+          "pointmnist_classification.balanced_accuracy": 0.9807130527791609,
+          "pointmnist_classification.worst_class_recall": 0.9377049180327869,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9884962962962963,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.974,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.92
+        },
+        "seed1": {
+          "parameter_count": 28186,
+          "bytes": 115886,
+          "pointmnist_classification.test_accuracy": 0.982,
+          "pointmnist_classification.balanced_accuracy": 0.9820042549463442,
+          "pointmnist_classification.worst_class_recall": 0.9442622950819672,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9894146825396826,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.969,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.915
+        },
+        "seed2": {
+          "parameter_count": 28186,
+          "bytes": 115886,
+          "pointmnist_classification.test_accuracy": 0.979,
+          "pointmnist_classification.balanced_accuracy": 0.9785064094337367,
+          "pointmnist_classification.worst_class_recall": 0.9471830985915493,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9881309523809525,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.976,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.918
+        }
+      }
+    },
+    "npa_steps6": {
+      "status": "ok",
+      "runs": {
+        "seed0": {
+          "parameter_count": 28186,
+          "bytes": 115885,
+          "pointmnist_classification.test_accuracy": 0.763,
+          "pointmnist_classification.balanced_accuracy": 0.7583837654503071,
+          "pointmnist_classification.worst_class_recall": 0.3836065573770492,
+          "pointmnist_classification.mean_reciprocal_rank": 0.853611111111111,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.684,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.431
+        },
+        "seed1": {
+          "parameter_count": 28186,
+          "bytes": 115885,
+          "pointmnist_classification.test_accuracy": 0.7486666666666667,
+          "pointmnist_classification.balanced_accuracy": 0.7447675553981349,
+          "pointmnist_classification.worst_class_recall": 0.36713286713286714,
+          "pointmnist_classification.mean_reciprocal_rank": 0.8519021164021163,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.681,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.457
+        },
+        "seed2": {
+          "parameter_count": 28186,
+          "bytes": 115885,
+          "pointmnist_classification.test_accuracy": 0.674,
+          "pointmnist_classification.balanced_accuracy": 0.6657433989103201,
+          "pointmnist_classification.worst_class_recall": 0.33,
+          "pointmnist_classification.mean_reciprocal_rank": 0.8041342592592593,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.597,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.483
+        }
+      }
+    }
+  },
+  "experiments": {
+    "pointmnist_classification": {
+      "results": {
+        "legacy_old_reference": {
+          "test_accuracy": 0.9696666666666667,
+          "balanced_accuracy": 0.9693336539333176,
+          "worst_class_recall": 0.9180327868852459,
+          "mean_reciprocal_rank": 0.9827626984126985
+        },
+        "npa_multires": {
+          "test_accuracy": 0.9783333333333334,
+          "balanced_accuracy": 0.9779375566251137,
+          "worst_class_recall": 0.9467673604715418,
+          "mean_reciprocal_rank": 0.9874512345679013
+        },
+        "npa_multires_rollouts8": {
+          "test_accuracy": 0.9803333333333333,
+          "balanced_accuracy": 0.9799580693172962,
+          "worst_class_recall": 0.9502015922719552,
+          "mean_reciprocal_rank": 0.9888041446208113
+        },
+        "npa_p1_deterministic": {
+          "test_accuracy": 0.9683333333333334,
+          "balanced_accuracy": 0.9682836449620632,
+          "worst_class_recall": 0.8872843372014491,
+          "mean_reciprocal_rank": 0.9817167107583774
+        },
+        "npa_ref_copy": {
+          "test_accuracy": 0.9794444444444445,
+          "balanced_accuracy": 0.9792286937079816,
+          "worst_class_recall": 0.9369312948977712,
+          "mean_reciprocal_rank": 0.988165873015873
+        },
+        "npa_rollouts8": {
+          "test_accuracy": 0.981,
+          "balanced_accuracy": 0.9809077678759962,
+          "worst_class_recall": 0.946652043407989,
+          "mean_reciprocal_rank": 0.9893093915343916
+        },
+        "npa_short_training": {
+          "test_accuracy": 0.9402222222222223,
+          "balanced_accuracy": 0.9398118370955073,
+          "worst_class_recall": 0.8589455230422053,
+          "mean_reciprocal_rank": 0.9652313492063493
+        },
+        "npa_steps48": {
+          "test_accuracy": 0.9805555555555556,
+          "balanced_accuracy": 0.9804079057197472,
+          "worst_class_recall": 0.9430501039021012,
+          "mean_reciprocal_rank": 0.9886806437389772
+        },
+        "npa_steps6": {
+          "test_accuracy": 0.7285555555555555,
+          "balanced_accuracy": 0.7229649065862539,
+          "worst_class_recall": 0.3602464748366388,
+          "mean_reciprocal_rank": 0.8365491622574955
+        }
+      }
+    },
+    "pointmnist_resolution_robustness": {
+      "results": {
+        "legacy_old_reference": {
+          "accuracy_256_points": 0.962,
+          "accuracy_128_points": 0.938
+        },
+        "npa_multires": {
+          "accuracy_256_points": 0.972,
+          "accuracy_128_points": 0.956
+        },
+        "npa_multires_rollouts8": {
+          "accuracy_256_points": 0.9753333333333334,
+          "accuracy_128_points": 0.9700000000000001
+        },
+        "npa_p1_deterministic": {
+          "accuracy_256_points": 0.967,
+          "accuracy_128_points": 0.9620000000000001
+        },
+        "npa_ref_copy": {
+          "accuracy_256_points": 0.971,
+          "accuracy_128_points": 0.8969999999999999
+        },
+        "npa_rollouts8": {
+          "accuracy_256_points": 0.9780000000000001,
+          "accuracy_128_points": 0.9246666666666666
+        },
+        "npa_short_training": {
+          "accuracy_256_points": 0.9176666666666667,
+          "accuracy_128_points": 0.8446666666666666
+        },
+        "npa_steps48": {
+          "accuracy_256_points": 0.973,
+          "accuracy_128_points": 0.9176666666666667
+        },
+        "npa_steps6": {
+          "accuracy_256_points": 0.654,
+          "accuracy_128_points": 0.457
+        }
+      }
+    }
+  }
+}

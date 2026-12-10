@@ -1,0 +1,177 @@
+[train] built inputs in 4.2s: n512=(3000, 512, 2), n256=(1000, 256, 2), n128=(1000, 128, 2)
+[train] legacy_old_reference/. n512: 6.3s
+[train] legacy_old_reference/. n256: 5.7s
+[train] legacy_old_reference/. n128: 5.6s
+[train] npa_multires/seed0 n512: 6.4s
+[train] npa_multires/seed0 n256: 5.6s
+[train] npa_multires/seed0 n128: 5.6s
+[train] npa_multires/seed1 n512: 6.3s
+[train] npa_multires/seed1 n256: 5.7s
+[train] npa_multires/seed1 n128: 5.6s
+[train] npa_multires/seed2 n512: 6.4s
+[train] npa_multires/seed2 n256: 5.8s
+[train] npa_multires/seed2 n128: 5.7s
+[train] npa_multires_rollouts8/seed0 n512: 11.3s
+[train] npa_multires_rollouts8/seed0 n256: 6.4s
+[train] npa_multires_rollouts8/seed0 n128: 6.0s
+[train] npa_multires_rollouts8/seed1 n512: 11.4s
+[train] npa_multires_rollouts8/seed1 n256: 6.4s
+[train] npa_multires_rollouts8/seed1 n128: 6.0s
+[train] npa_multires_rollouts8/seed2 n512: 11.4s
+[train] npa_multires_rollouts8/seed2 n256: 6.4s
+[train] npa_multires_rollouts8/seed2 n128: 6.1s
+[train] npa_p1_deterministic/seed0 n512: 6.6s
+[train] npa_p1_deterministic/seed0 n256: 5.8s
+[train] npa_p1_deterministic/seed0 n128: 5.7s
+[train] npa_p1_deterministic/seed1 n512: 6.6s
+[train] npa_p1_deterministic/seed1 n256: 6.4s
+[train] npa_p1_deterministic/seed1 n128: 6.5s
+[train] npa_p1_deterministic/seed2 n512: 7.7s
+[train] npa_p1_deterministic/seed2 n256: 5.9s
+[train] npa_p1_deterministic/seed2 n128: 5.7s
+[train] npa_ref_copy/seed0 n512: 6.4s
+[train] npa_ref_copy/seed0 n256: 5.8s
+[train] npa_ref_copy/seed0 n128: 5.7s
+[train] npa_ref_copy/seed1 n512: 6.5s
+[train] npa_ref_copy/seed1 n256: 5.8s
+[train] npa_ref_copy/seed1 n128: 5.7s
+[train] npa_ref_copy/seed2 n512: 6.5s
+[train] npa_ref_copy/seed2 n256: 5.8s
+[train] npa_ref_copy/seed2 n128: 5.8s
+[train] npa_rollouts8/seed0 n512: 12.4s
+[train] npa_rollouts8/seed0 n256: 6.7s
+[train] npa_rollouts8/seed0 n128: 6.0s
+[train] npa_rollouts8/seed1 n512: 13.7s
+[train] npa_rollouts8/seed1 n256: 7.8s
+[train] npa_rollouts8/seed1 n128: 7.0s
+[train] npa_rollouts8/seed2 n512: 11.5s
+[train] npa_rollouts8/seed2 n256: 6.5s
+[train] npa_rollouts8/seed2 n128: 6.0s
+[train] npa_short_training/seed0 n512: 6.8s
+[train] npa_short_training/seed0 n256: 5.7s
+[train] npa_short_training/seed0 n128: 5.7s
+[train] npa_short_training/seed1 n512: 6.4s
+[train] npa_short_training/seed1 n256: 5.8s
+[train] npa_short_training/seed1 n128: 5.8s
+[train] npa_short_training/seed2 n512: 6.4s
+[train] npa_short_training/seed2 n256: 5.8s
+[train] npa_short_training/seed2 n128: 5.7s
+[train] npa_steps48/seed0 n512: 6.9s
+[train] npa_steps48/seed0 n256: 6.3s
+[train] npa_steps48/seed0 n128: 5.7s
+[train] npa_steps48/seed1 n512: 6.9s
+[train] npa_steps48/seed1 n256: 5.8s
+[train] npa_steps48/seed1 n128: 5.8s
+[train] npa_steps48/seed2 n512: 7.1s
+[train] npa_steps48/seed2 n256: 5.8s
+[train] npa_steps48/seed2 n128: 5.8s
+[train] npa_steps6/seed0 n512: 6.0s
+[train] npa_steps6/seed0 n256: 5.8s
+[train] npa_steps6/seed0 n128: 5.7s
+[train] npa_steps6/seed1 n512: 6.3s
+[train] npa_steps6/seed1 n256: 5.7s
+[train] npa_steps6/seed1 n128: 5.7s
+[train] npa_steps6/seed2 n512: 6.1s
+[train] npa_steps6/seed2 n256: 5.7s
+[train] npa_steps6/seed2 n128: 5.8s
+{
+  "pointmnist_classification": {
+    "results": {
+      "legacy_old_reference": {
+        "test_accuracy": 0.9696666666666667,
+        "balanced_accuracy": 0.9693336539333176,
+        "worst_class_recall": 0.9180327868852459,
+        "mean_reciprocal_rank": 0.9827626984126985
+      },
+      "npa_multires": {
+        "test_accuracy": 0.9783333333333334,
+        "balanced_accuracy": 0.9779375566251137,
+        "worst_class_recall": 0.9467673604715418,
+        "mean_reciprocal_rank": 0.9874512345679013
+      },
+      "npa_multires_rollouts8": {
+        "test_accuracy": 0.9803333333333333,
+        "balanced_accuracy": 0.9799580693172962,
+        "worst_class_recall": 0.9502015922719552,
+        "mean_reciprocal_rank": 0.9888041446208113
+      },
+      "npa_p1_deterministic": {
+        "test_accuracy": 0.9683333333333334,
+        "balanced_accuracy": 0.9682836449620632,
+        "worst_class_recall": 0.8872843372014491,
+        "mean_reciprocal_rank": 0.9817167107583774
+      },
+      "npa_ref_copy": {
+        "test_accuracy": 0.9794444444444445,
+        "balanced_accuracy": 0.9792286937079816,
+        "worst_class_recall": 0.9369312948977712,
+        "mean_reciprocal_rank": 0.988165873015873
+      },
+      "npa_rollouts8": {
+        "test_accuracy": 0.981,
+        "balanced_accuracy": 0.9809077678759962,
+        "worst_class_recall": 0.946652043407989,
+        "mean_reciprocal_rank": 0.9893093915343916
+      },
+      "npa_short_training": {
+        "test_accuracy": 0.9402222222222223,
+        "balanced_accuracy": 0.9398118370955073,
+        "worst_class_recall": 0.8589455230422053,
+        "mean_reciprocal_rank": 0.9652313492063493
+      },
+      "npa_steps48": {
+        "test_accuracy": 0.9805555555555556,
+        "balanced_accuracy": 0.9804079057197472,
+        "worst_class_recall": 0.9430501039021012,
+        "mean_reciprocal_rank": 0.9886806437389772
+      },
+      "npa_steps6": {
+        "test_accuracy": 0.7285555555555555,
+        "balanced_accuracy": 0.7229649065862539,
+        "worst_class_recall": 0.3602464748366388,
+        "mean_reciprocal_rank": 0.8365491622574955
+      }
+    }
+  },
+  "pointmnist_resolution_robustness": {
+    "results": {
+      "legacy_old_reference": {
+        "accuracy_256_points": 0.962,
+        "accuracy_128_points": 0.938
+      },
+      "npa_multires": {
+        "accuracy_256_points": 0.972,
+        "accuracy_128_points": 0.956
+      },
+      "npa_multires_rollouts8": {
+        "accuracy_256_points": 0.9753333333333334,
+        "accuracy_128_points": 0.9700000000000001
+      },
+      "npa_p1_deterministic": {
+        "accuracy_256_points": 0.967,
+        "accuracy_128_points": 0.9620000000000001
+      },
+      "npa_ref_copy": {
+        "accuracy_256_points": 0.971,
+        "accuracy_128_points": 0.8969999999999999
+      },
+      "npa_rollouts8": {
+        "accuracy_256_points": 0.9780000000000001,
+        "accuracy_128_points": 0.9246666666666666
+      },
+      "npa_short_training": {
+        "accuracy_256_points": 0.9176666666666667,
+        "accuracy_128_points": 0.8446666666666666
+      },
+      "npa_steps48": {
+        "accuracy_256_points": 0.973,
+        "accuracy_128_points": 0.9176666666666667
+      },
+      "npa_steps6": {
+        "accuracy_256_points": 0.654,
+        "accuracy_128_points": 0.457
+      }
+    }
+  }
+}
+[train] wrote redteam/hardening/results/variants_scores_train.json in 497.5s

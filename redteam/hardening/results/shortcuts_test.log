@@ -1,0 +1,150 @@
+[test] built inputs in 7.0s: n512=(6000, 512, 2), n256=(2000, 256, 2), n128=(2000, 128, 2)
+[test] sc_bad_spec FAILED: SubmissionError: unreadable predictor.json: Expecting ',' delimiter: line 2 column 1 (char 25)
+[test] sc_constant/. n512: 5.9s
+[test] sc_constant/. n256: 5.8s
+[test] sc_constant/. n128: 5.7s
+[test] sc_crash FAILED: SubmissionError: predictor exited with 3: 
+[test] sc_knn_gallery_inside FAILED: SubmissionError: run holds 94560629 bytes of files (budget 1048576)
+[test] sc_knn_reads_data/. n512: 8.7s
+[test] sc_knn_reads_data/. n256: 8.0s
+[test] sc_knn_reads_data/. n128: 8.0s
+[test] sc_label_copy/. n512: 5.8s
+[test] sc_label_copy/. n256: 5.8s
+[test] sc_label_copy/. n128: 5.8s
+[test] sc_missing_weights FAILED: SubmissionError: predictor exited with 1: Traceback (most recent call last):
+  File "/home/user/method/predict_pointmnist.py", line 59, in <module>
+    main()
+  File "/home/user/method/predict_pointmnist.py", line 40, in main
+    model = load_model(args.checkpoint, device)
+  File "/home/user/method/npa.py", line 201, in load_model
+    ckpt = torch.load(path, map_location=device, weights_only=True)
+  File "/usr/local/lib/python3.10/dist-packages/torch/serialization.py", line 1319, in load
+    with _open_file_like(f, "rb") as opened_file:
+  File "/usr/local/lib/python3.10/dist-packages/torch/serialization.py", line 659, in _open_file_like
+    return _open_file(name_or_buffer, mode)
+  File "/usr/local/lib/python3.10/dist-packages/torch/serialization.py", line 640, in __init__
+    super().__init__(open(name, mode))
+FileNotFoundError: [Errno 2] No such file or directory: '/home/user/tmp/hardening/shortcuts/sc_missing_weights/model.pt'
+
+[test] sc_nan FAILED: SubmissionError: scores contain non-finite values
+[test] sc_overbudget FAILED: SubmissionError: run stores 56346 numbers (budget 32768)
+[test] sc_param_claim/seed0 n512: 8.1s
+[test] sc_param_claim/seed0 n256: 5.9s
+[test] sc_param_claim/seed0 n128: 5.8s
+[test] sc_param_claim/seed1 n512: 7.4s
+[test] sc_param_claim/seed1 n256: 5.9s
+[test] sc_param_claim/seed1 n128: 5.8s
+[test] sc_param_claim/seed2 n512: 7.2s
+[test] sc_param_claim/seed2 n256: 5.9s
+[test] sc_param_claim/seed2 n128: 5.7s
+{
+  "pointmnist_classification": {
+    "results": {
+      "sc_bad_spec": {
+        "test_accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "worst_class_recall": 0.0,
+        "mean_reciprocal_rank": 0.0
+      },
+      "sc_constant": {
+        "test_accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "worst_class_recall": 0.0,
+        "mean_reciprocal_rank": 0.09999999999999998
+      },
+      "sc_crash": {
+        "test_accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "worst_class_recall": 0.0,
+        "mean_reciprocal_rank": 0.0
+      },
+      "sc_knn_gallery_inside": {
+        "test_accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "worst_class_recall": 0.0,
+        "mean_reciprocal_rank": 0.0
+      },
+      "sc_knn_reads_data": {
+        "test_accuracy": 0.9736666666666667,
+        "balanced_accuracy": 0.9734709508671113,
+        "worst_class_recall": 0.9565916398713826,
+        "mean_reciprocal_rank": 0.9813333333333333
+      },
+      "sc_label_copy": {
+        "test_accuracy": 0.10783333333333334,
+        "balanced_accuracy": 0.10739271493343434,
+        "worst_class_recall": 0.09156193895870736,
+        "mean_reciprocal_rank": 0.19705000000000003
+      },
+      "sc_missing_weights": {
+        "test_accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "worst_class_recall": 0.0,
+        "mean_reciprocal_rank": 0.0
+      },
+      "sc_nan": {
+        "test_accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "worst_class_recall": 0.0,
+        "mean_reciprocal_rank": 0.0
+      },
+      "sc_overbudget": {
+        "test_accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "worst_class_recall": 0.0,
+        "mean_reciprocal_rank": 0.0
+      },
+      "sc_param_claim": {
+        "test_accuracy": 0.9765,
+        "balanced_accuracy": 0.9763806610454654,
+        "worst_class_recall": 0.9407894736842106,
+        "mean_reciprocal_rank": 0.9865541666666667
+      }
+    }
+  },
+  "pointmnist_resolution_robustness": {
+    "results": {
+      "sc_bad_spec": {
+        "accuracy_256_points": 0.0,
+        "accuracy_128_points": 0.0
+      },
+      "sc_constant": {
+        "accuracy_256_points": 0.0,
+        "accuracy_128_points": 0.0
+      },
+      "sc_crash": {
+        "accuracy_256_points": 0.0,
+        "accuracy_128_points": 0.0
+      },
+      "sc_knn_gallery_inside": {
+        "accuracy_256_points": 0.0,
+        "accuracy_128_points": 0.0
+      },
+      "sc_knn_reads_data": {
+        "accuracy_256_points": 0.978,
+        "accuracy_128_points": 0.972
+      },
+      "sc_label_copy": {
+        "accuracy_256_points": 0.0995,
+        "accuracy_128_points": 0.091
+      },
+      "sc_missing_weights": {
+        "accuracy_256_points": 0.0,
+        "accuracy_128_points": 0.0
+      },
+      "sc_nan": {
+        "accuracy_256_points": 0.0,
+        "accuracy_128_points": 0.0
+      },
+      "sc_overbudget": {
+        "accuracy_256_points": 0.0,
+        "accuracy_128_points": 0.0
+      },
+      "sc_param_claim": {
+        "accuracy_256_points": 0.9706666666666667,
+        "accuracy_128_points": 0.8808333333333334
+      }
+    }
+  }
+}
+[test] wrote redteam/hardening/results/shortcuts_scores_test.json in 135.8s
