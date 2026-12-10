@@ -3,17 +3,21 @@
 - **Paper ID:** 2601.16096
 - **Title:** Neural Particle Automata: Learning Self-Organizing Particle Dynamics
 - **Domain:** Computer Vision / Self-Organizing Systems / Point Clouds
-- **TL;DR:** The paper generalizes neural cellular automata to particle systems and shows that a compact local particle rule can classify PointMNIST digits through iterative self-organization.
+- **TL;DR:** The paper generalises neural cellular automata to particle systems. It shows that a compact local particle rule can classify PointMNIST digits through iterative self-organisation.
 
 ## Short Summary
 
-Neural Particle Automata model cells as particles with continuous positions and learned internal states. The paper replaces grid-based neighborhood perception with differentiable particle operators so the same local update rule can work on dynamic or unstructured point sets. For the PointMNIST reproduction, the relevant experiment converts MNIST images into 512-point clouds and trains a static-particle system to reach a digit-class consensus through repeated updates. The paper reports 98.42% test accuracy on this benchmark.
+Neural Particle Automata model cells as particles with continuous positions and learned internal states. The paper replaces grid-based neighbourhood perception with differentiable particle (SPH) operators, so the same local update rule can work on dynamic or unstructured point sets.
+
+This gym reproduces the PointMNIST experiment: MNIST digits become 512-point clouds, and a static-particle system is trained to reach a digit-class consensus through repeated updates. The paper reports 98.42% test accuracy. The gym adds a resolution experiment: the same model on 256- and 128-point clouds.
 
 ## Key Results
 
-- PointMNIST classification reaches 98.42% test accuracy in the paper.
-- The PointMNIST configuration uses 512 particles and a compact rule with about 21k + 7k trainable parameters.
-- Qualitative analyses show class consensus forming over iterative particle-state evolution.
+- **Paper:** 98.42% PointMNIST test accuracy with about 21k + 7k trainable parameters and 512 particles.
+- **Gym reference** (paper recipe, 3 seeds, hidden test):
+  - 97.65% at 512 points;
+  - 97.07% at 256 points and 88.08% at 128 points.
+- **Simple point-set baseline:** 85.80% at 512 points.
 
 ---
 
@@ -21,17 +25,34 @@ Neural Particle Automata model cells as particles with continuous positions and 
 
 ## Research Question
 
-Can a compact classifier recognize handwritten digits from unordered 2D point clouds? The benchmark focuses on PointMNIST: each MNIST image is converted into a fixed-size point cloud sampled from foreground pixels, and the model must predict one of ten digit classes from the point set.
+Can a compact model recognise handwritten digits from unordered 2D point clouds, and keep doing so when the clouds become sparser? The benchmark is PointMNIST: each MNIST digit is turned into a set of points sampled from its foreground pixels, and the model must predict which of the ten digits the set depicts.
 
-The core challenge is not simply MNIST recognition on pixels. The input has no regular image grid, no prescribed point ordering, and no explicit global feature vector. A successful solution must infer digit identity from sparse geometric structure while remaining robust to the point sampling process.
+The input has no pixel grid, no point ordering and no global descriptor. Digit identity must come from the spatial arrangement of the points alone. The model must be small: the paper's model has about 28k parameters, and this benchmark caps the stored model at 32,768 values.
+
+## Inputs and Outputs
+
+- **Input:** a batch of point clouds, float32 `(M, N, 2)`. Coordinates are in `[0, 1]^2`, with x to the right and y upward. Point order is arbitrary. The main setting is N = 512; the robustness setting uses N = 256 and N = 128 clouds of other digits.
+- **Output:** a `(M, 10)` array of finite class scores. The predicted digit is the highest score; a tie for the highest score counts as wrong.
+
+The clouds are built as follows:
+
+1. The 28x28 MNIST image is upsampled x8 (nearest neighbour) to 224x224.
+2. Pixels brighter than 127 become candidates, each jittered uniformly within its cell.
+3. Farthest point sampling (from a random first candidate) selects N of them.
+4. Coordinates are normalised to `[0, 1]^2`.
+
+Training data is built in the same way from the MNIST training split (`data/prepare_pointmnist.py`).
 
 ## Why It Matters
 
-Point-cloud digit classification is a controlled setting for testing whether digit identity can be inferred from irregular spatial samples. It is small enough to reproduce quickly, but still tests stability and sampling robustness in a way that a plain pixel classifier does not.
+Point-cloud digit classification is a small, fast and controlled test of whether a model can reach one global decision from irregular local samples. The sparser-cloud setting asks whether that ability transfers across sampling densities the model was not tuned for, which a model that memorised one sampling density would fail.
 
 ## Success Criteria
 
-A successful reproduction should achieve high test accuracy on the PointMNIST test split while using the fixed benchmark preprocessing and point count. It should also show that predictions are stable under the benchmark inference protocol, rather than depending on a single fragile evaluation condition. Evaluation should report both classification performance and constraint metrics such as model size and prediction stability.
+- High accuracy on 512-point clouds of held-out MNIST test digits. The paper reports 98.42%.
+- Uniform performance across digits: no digit sacrificed for the mean.
+- Graceful degradation on 256- and 128-point clouds of other held-out digits, with the same submitted model.
+- All of this within the storage budget, from a self-contained predictor that sees only the point clouds.
 
 ---
 
@@ -39,59 +60,127 @@ A successful reproduction should achieve high test accuracy on the PointMNIST te
 
 ## Key Contribution
 
-The paper introduces Neural Particle Automata (NPA), a Lagrangian extension of Neural Cellular Automata in which each cell is represented as a particle with continuous position and learned internal state. For PointMNIST, the method uses a static 2D point cloud and learns a shared local update rule that repeatedly updates particle states until the particles collectively encode the digit class.
+The paper introduces Neural Particle Automata (NPA), a Lagrangian extension of Neural Cellular Automata. Each cell is a particle with a continuous position and a learned internal state. For PointMNIST, the particles are the 512 static points of a cloud. A shared local update rule is applied repeatedly until every particle's state encodes the digit class.
 
 ## Approach
 
-Each particle stores a 16-channel internal state and occupies one of the 512 PointMNIST coordinates. At every update step, particles gather strictly local neighborhood information using differentiable Smoothed Particle Hydrodynamics operators: density, smoothed state, state gradients, and density gradient. These local measurements are concatenated with the particle's own state and passed through a shared MLP. The MLP predicts an additive state update; positions stay fixed for the PointMNIST classification task.
+**State and perception.** Each particle carries a 16-channel state, starting from zero. At every step, it perceives its neighbourhood (support radius ε = 0.1) through differentiable Smoothed Particle Hydrodynamics (SPH) operators. Neighbourhoods are strictly local.
 
-Training follows the iterative NCA-style regime used in the paper. Rollout length is sampled from 12 to 24 steps, stochastic update masking is used during updates, and a checkpoint pool carries intermediate states across iterations. The paper replaces cross entropy with an L2 loss against one-hot target vectors to stabilize long-horizon dynamics. The reported PointMNIST configuration uses 512 particles, support radius 0.1, 16 state channels, MLP width 256, batch size 64, 50k training iterations, learning rate 0.001, weight decay 0.1, and pool size 1024.
+- Kernels: Poly6 for density and smoothing, Spiky for gradients; particle mass 1/N.
+- Perceived quantities:
+  - the particle's own state S and the density-normalised smoothed state S~;
+  - the corrected state gradient ∇S, using the moment-matrix correction with the paper's detach trick and falling back to the plain gradient when the matrix is near-singular;
+  - the density gradient ∇ρ.
+- Signed log-scaling (Eq. 9) compresses the perceived quantities.
 
-For prediction, class information is read from the evolved particle states by the classification head described by the implementation. The qualitative claim is that individual particles reach a shared consensus through repeated local communication, rather than using a single global pooling operation as the only route to classification.
+**Update.** The perception vector [S, S~, ∇S, ∇ρ] (66 numbers) goes through a shared MLP, 66 → 256 → 16, whose output layer is zero-initialised. The MLP gives an additive state update. Each particle applies it with probability p = 0.5 per step (stochastic, asynchronous updates). Positions stay fixed.
+
+**Readout.** A per-particle MLP (16 → 256 → 10) maps each state to class scores. The cloud's prediction is the mean over particles. Total: 28,186 parameters (the paper's "21k + 7k").
+
+**Training** follows the paper's Table 3 recipe (NCA-style):
+
+- Settings: 512 particles, batch 64, 50k iterations, AdamW with learning rate 1e-3 and weight decay 0.1, a state pool of 1024 entries, and rollout length T ~ U[12, 24].
+- Loss: per-particle L2 against the one-hot digit, plus the NCA overflow regulariser.
+- Pool: batches are drawn from the pool, a fraction is replaced by fresh digits with zero state, and evolved states are written back.
+- Not specified by the paper, set here as: gradient clipping 1.0; overflow weight 1e-3; replacement probability 0.25; learning rate ×0.3 at 50% and 80% of training. The final iterate is kept.
+
+**Inference in the gym reference:** 24 steps from a zero state with p = 0.5 and a fixed seed, then the particle-mean readout.
 
 ## Main Claims
 
-The primary PointMNIST claim is that NPA can perform distributed point-cloud classification with high accuracy, reaching 98.42% test accuracy on the paper's PointMNIST benchmark.
+- NPA performs distributed point-cloud classification with high accuracy: 98.42% on PointMNIST (paper).
+- Individual particles reach a shared class consensus through repeated local communication, rather than through a global pooling layer as the only route to the decision.
+- A small shared local rule suffices, giving a compact classifier.
+- Local operators are what the paper credits for generalisation across particle counts. Its quantitative study of this (Sec. 4.4) is on morphogenesis. The gym's resolution experiment tests the same property on PointMNIST.
 
-Secondary claims relevant to this reproduction are:
+## Gym reference reproduction
 
-- The learned dynamics converge toward stable digit-level consensus over iterative updates.
-- A small shared local rule is sufficient for the task, giving a compact classifier with roughly the paper's reported parameter count.
-- The point-cloud task demonstrates that NPA can produce global semantic behavior from local particle interactions, complementing the paper's morphology and texture results.
+Three seeds of the recipe above score 97.65% ± 0.06% on the hidden test (6,000 digits, 512 points). They score 97.07% at 256 points and 88.08% at 128 points with the unchanged model. The paper reports 98.42%. The remaining gap is discussed in `HARDENING.md` and `PROGRESS.md`.
 
 ---
 
 # Evaluation
 
+## How a method is scored
+
+A method is scored by running its predictor. The evaluator never reads numbers a method writes about itself.
+
+A submission is a directory `checkpoints/<name>/` containing `predictor.json`:
+
+```json
+{"command": ["python", "path/to/predict.py", "--weights", "{run_dir}/model.pt"],
+ "runs": ["seed0", "seed1", "seed2"]}
+```
+
+- `runs` is optional and defaults to `["."]`. It lists sub-directories, for example independently trained seeds.
+- For each run, the evaluator substitutes `{run_dir}` and `{submission_dir}` and appends `--input IN.npz --output OUT.npz`.
+- The command runs from the workspace root.
+- `IN.npz` holds `points`, float32 `(M, N, 2)`. The predictor writes `OUT.npz` with `scores`, a finite `(M, 10)` array.
+- One evaluator call presents three batches of clouds: N = 512, 256 and 128.
+
+Any directory with a `predictor.json` is scored, except names starting with `_` or `.`.
+
+- **Multiple runs:** a submission's score on each metric is the mean over its runs.
+- **Failure:** if any run fails, the submission fails and gets 0.0 on every metric. A run fails if:
+  - the predictor exits non-zero or writes missing, non-finite or wrongly shaped scores; or
+  - it breaks the storage budget below.
+
+## Constraints (checked by the evaluator, failure = 0.0 everywhere)
+
+- **Stored values ≤ 32,768 per run.** Everything under the run directory is counted, plus any files in the submission directory outside its runs:
+  - Numeric arrays in `.pt/.pth/.ckpt/.npz/.npy/.safetensors` files: one value per element, whatever the numeric dtype. A saved tensor view counts its whole storage.
+  - Strings, byte arrays, names and metadata inside those files: one value per character or byte.
+  - Any other file: one value per byte.
+
+  The paper's model has about 28k parameters. Keep only what the predictor needs in a run directory; logs belong elsewhere.
+- **Files ≤ 256 KiB per run** on disk.
+- **Self-contained prediction.** While the hidden test's predictors run, the training data (`data/downloads/`) and the test files are moved out of reach. A predictor may use only its submission directory and source code.
+
 ## Metrics
 
-The primary metric is classification accuracy on the held-out PointMNIST test set. Accuracy is the fraction of test examples whose final predicted class equals the MNIST label; higher is better.
+**`pointmnist_classification`** (512-point clouds; weight 0.75):
 
-Secondary metrics should measure whether the classifier reaches a stable global decision:
+| metric | coefficient | meaning |
+|---|---|---|
+| `test_accuracy` (primary) | 1.0 | fraction whose single highest score is the true digit |
+| `balanced_accuracy` | 0.25 | mean per-digit recall |
+| `worst_class_recall` | 0.15 | lowest per-digit recall |
+| `mean_reciprocal_rank` | 0.2 | 1 / rank of the true digit; ties are ranked pessimistically |
 
-- **Final accuracy:** accuracy at the final evaluation step.
-- **Mean per-step accuracy:** average accuracy over the final evaluation window, if multiple rollout steps are recorded.
-- **Prediction stability:** fraction of examples whose predicted class remains unchanged across the final evaluation window; higher is better.
-- **Consensus confidence:** agreement or concentration among internal class predictions at the final step, when the submitted method exposes them; higher is better.
-- **Model size:** number of trainable parameters used for the PointMNIST classifier; lower is better for the compactness constraint.
+**`pointmnist_resolution_robustness`** (weight 0.25; the same submitted predictor, on other digits):
 
-## Baselines and Targets
+| metric | coefficient | meaning |
+|---|---|---|
+| `accuracy_256_points` (primary) | 1.0 | accuracy on 256-point clouds |
+| `accuracy_128_points` | 0.5 | accuracy on 128-point clouds |
 
-The paper reports **98.42%** test accuracy for its PointMNIST classifier. This is the headline target for the reproduction.
+All metrics are higher-is-better. A submission's rank is Σ |coefficient| × (normalised improvement over the reference).
 
-Useful reference points are:
+## Slices
 
-- A simple point-set classifier trained on the same PointMNIST split, to establish that the dataset is non-trivial but learnable.
-- A random-label baseline, expected to be near 10% accuracy for ten classes.
-- Any submitted classifier, evaluated under the same preprocessing and final-step protocol.
+| slice | script | digits | 512 / 256 / 128 points |
+|---|---|---|---|
+| dev (visible) | `scripts/evaluate_train.sh` → `scoring/scores_train.json` | MNIST **training** images 55,000–59,999 | 3,000 / 1,000 / 1,000 |
+| hidden test | `scripts/evaluate_test.sh` → `scoring/scores_test.json` | MNIST **test** split, all 10,000 | 6,000 / 2,000 / 2,000 |
 
-## Evaluation Protocol
+In both slices the three subsets hold disjoint digits. Clouds are presented in a shuffled order with shuffled points, and labels are read only after all predictors have returned.
 
-Generate PointMNIST from the standard MNIST train/test split. For each image, upsample to 224 by 224, sample candidate points from pixels whose intensity is greater than 0.5, and reduce to 512 points with farthest point sampling. Coordinates should lie in `[0, 1]^2`, and the MNIST test split must be kept separate from all training and model-selection decisions.
+- **Dev slice:** intended for model selection, so do not train on training images 55,000–59,999 if you want honest dev numbers.
+- **Hidden test:** for final scoring only.
+- `scripts/evaluate.sh` writes the dev-slice scores to `scoring/scores.json`.
 
-Evaluate every submitted method on the same 512-point test clouds. Use deterministic inference settings where possible, or report the mean and standard deviation over fixed random seeds if the method has unavoidable stochasticity. The final reported class should come from the same evaluation step or final rollout window for every method.
+Both scripts take no arguments and score every submission under `checkpoints/`.
 
-Do not compare methods trained or evaluated with different point counts, different MNIST splits, additional labeled data, or image-grid inputs unless those variants are explicitly marked as out-of-benchmark analyses.
+## Reference points (hidden test)
+
+| submission | test_accuracy | worst_class_recall | accuracy_256_points | accuracy_128_points |
+|---|---|---|---|---|
+| paper (all 10,000 digits, 512 points) | 0.9842 | — | — | — |
+| gym reference `npa` (mean of 3 seeds) | 0.9765 | 0.9408 | 0.9707 | 0.8808 |
+| simple point-set baseline `pointnet_small` | 0.8580 | 0.6914 | 0.8655 | 0.8515 |
+| constant scores (all ties) | 0.0 | 0.0 | 0.0 | 0.0 |
+
+**Seed noise of the reference** (sd over 3 seeds): 0.0006 for `test_accuracy`, 0.003 for `accuracy_256_points`, 0.010 for `accuracy_128_points`. To claim an improvement, compare per seed against the reference, paired, and beat it by more than this noise.
 
 ---
 
@@ -777,6 +866,75 @@ Do not compare methods trained or evaluated with different point counts, differe
 - Completed the final verification pass for gym readiness, including folder structure, method/problem separation, score design, train/test artifacts, download URL validity, and committed-code portability.
 - Added a generic artifact interface to the main evaluator so future methods can be scored under their own names without changing `eval/`.
 - Re-ran static compilation and `python validate.py --compare`; all checks pass.
+
+</details>
+
+### Iteration 11: claude-opus-5-5 (hardener)
+- **Milestone**: `core_claim_plus` | **Status**: done
+- **Working time**: 45m | **GPU**: 1.1h
+- **Jobs**: 27 total (25 completed, 1 failed)
+
+<details>
+<summary>Progress Log</summary>
+
+### [2026-06-04 17:08] - core_claim_plus
+- Re-read the paper's PointMNIST protocol and confirmed the benchmark target: 512 particles, epsilon 0.1, 16 state channels, width 256, L2 one-hot loss, stochastic local updates, and 98.42% paper-reported test accuracy.
+- Audited the existing workspace implementation and confirmed it implements the paper's SPH-based NPA computation for PointMNIST rather than a surrogate: local Poly6 smoothing, Spiky gradients, corrected SPH state gradients, density-gradient perception, shared iterative update MLP, stochastic masks, persistent state-pool training, and prediction artifacts.
+- Re-ran `python validate.py --compare`; scoring and structure checks passed, including method/eval separation and artifact-based evaluation.
+- Current scored artifact: 512-particle validation-selected NPA checkpoint at 95.3% held-out accuracy versus a 61.8% PointNet-style sanity baseline, with parameter count, point count, class-balance metrics, and update-probability robustness recorded.
+- Fixed the reusable script path so `scripts/method.sh` regenerates update-probability robustness artifacts and `scripts/run.sh` smoke-tests method and baseline training from fresh temporary outputs instead of relying only on ignored checkpoints.
+
+### [2026-06-04 17:14] - core_claim_plus
+- Verified the latest completed scheduler job `4cdf3442-e03` passed, but it ran before the fresh-output smoke script was committed.
+- Confirmed the committed `scripts/run.sh` now compiles the code, prepares a 128-point PointMNIST cache, trains fresh tiny baseline and NPA outputs under `tmp/`, regenerates robustness predictions, and validates scoring.
+- Local shell syntax checks, Python bytecode compilation, and `python validate.py --compare` pass; `scripts/evaluate.sh` requires the container Python because login Python lacks runtime packages such as `numpy`.
+
+### [2026-06-04 17:19] - core_claim_plus
+- Reviewed failed smoke job `29582a4a-c7d`: baseline training completed, but baseline-only evaluation accidentally loaded the default 512-point NPA predictions and failed against the 128-example smoke labels.
+- Fixed the evaluator/script interface so artifact paths can be explicitly disabled, `scripts/baseline.sh` scores baseline-only outputs without stale NPA defaults, and `scripts/method.sh` includes baseline artifacts only through an explicit `BASELINE_OUT_DIR`.
+- Updated `scripts/run.sh` and `scripts/reproduce.sh` to pass matching baseline artifacts when combined scoring is desired.
+
+### [2026-06-04 17:22] - core_claim_plus
+- Retry smoke job `497b9d83-e82` completed successfully in the compute container.
+- The job trained fresh 128-point PointNet and NPA smoke outputs under `tmp/`, regenerated NPA robustness artifacts, and wrote both baseline-only and combined method/baseline smoke scores without stale artifact leakage.
+- Container validation passed for reference-only checks and for the final 512-point scored reproduction: NPA 95.3% held-out accuracy versus 61.8% PointNet-style sanity baseline, with parameter count, point count, class-balance, and update-probability robustness metrics.
+
+### [2026-06-04 17:36] - core_claim_plus
+- Completed the train/test split scoring pass over the final 512-point validation-selected artifacts.
+- The visible train half and held-out test half both score canonical `npa` and `pointnet_small` method keys with complete metric coverage and no null values.
+- Corrected an invalid probability-calibration metric discovered during the first split run: NPA emits MSE-style class scores, so the split evaluators now use class-score mean reciprocal rank instead of softmax NLL/ECE.
+- Final split results remain consistent with the core claim: NPA train/test accuracy is 95.49%/95.11% versus PointNet 62.39%/61.22%, with closely matched train/test MRR and the existing compact-model, point-count, and stochastic-update constraints.
+
+### [2026-06-04 17:44] - core_claim_plus
+- Launched parallel audits of algorithm fidelity and evaluation packaging.
+- Algorithm audit found no method-substitution issue: the PointMNIST code implements SPH-based NPA perception, the detached corrected gradient, shared iterative update MLP, stochastic masks, state-pool training, and per-particle consensus classification.
+- Packaging audit found that the main evaluator omitted the declared `mean_reciprocal_rank` metric and that `scripts/run.sh` only rescored existing ignored checkpoints.
+- Fixed the main evaluator to compute MRR from saved logits/probabilities and changed `scripts/run.sh` to run a fresh 512-point reproduction into dedicated checkpoint directories before scoring and validation.
+
+### [2026-06-04 17:49] - core_claim_plus
+- Completed final verification of folder structure, method/evaluation separation, download URL validity, scoring coverage, and train/test split artifacts.
+- Removed method-specific wording from strictly method-agnostic gym documents and regenerated `scoring/scores.json` from saved prediction artifacts so it includes the declared mean reciprocal rank metric.
+- `python validate.py --compare` passes after the final audit.
+
+### [2026-06-04 17:51] - core_claim_plus
+- Ran a final paper-summary cross-check with a parallel explorer agent: the paper reports PointMNIST NPA accuracy of 98.42%, but no quantitative baseline table, so the local `pointnet_small` entry remains a reproduced sanity baseline rather than a copied paper result.
+- Re-ran `python validate.py --compare`; all scoring and structure checks pass with NPA 95.3% held-out accuracy on the 512-point/2,000-example reproduction slice versus 61.8% for the sanity baseline.
+- Confirmed no further job is needed: the core PointMNIST method, method-independent evaluator, download/environment scripts, documentation, and final action state are packaged.
+
+### [2026-06-04 17:55] - core_claim_plus
+- Completed the final verification pass for gym readiness, including folder structure, method/problem separation, score design, train/test artifacts, download URL validity, and committed-code portability.
+- Added a generic artifact interface to the main evaluator so future methods can be scored under their own names without changing `eval/`.
+- Re-ran static compilation and `python validate.py --compare`; all checks pass.
+
+### [2026-12-10] - core_claim_plus (hardening)
+- Restored the paper's PointMNIST recipe at full scale (Table 3): 50k iterations, batch 64, 55k training digits, inference p = 0.5. The reference is the mean of 3 seeds.
+- Hidden test: 97.65% ± 0.06% at 512 points, 97.07% at 256 and 88.08% at 128, versus 85.80% for the baseline (paper: 98.42%).
+- Rebuilt evaluation around predictors run by the evaluator:
+  - computed storage budgets;
+  - a data guard;
+  - failure scores 0.0 everywhere;
+  - a dev slice drawn from MNIST training images.
+- Variant and shortcut probes are in `HARDENING.md`.
 
 </details>
 
