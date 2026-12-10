@@ -13,7 +13,7 @@
   },
   "spread": {
     "test_accuracy": 0.15723542500381926,
-    "balanced_accuracy": 0.16031137999661763,
+    "balanced_accuracy": 0.16031137999661765,
     "worst_class_recall": 0.2767624404567132,
     "mean_reciprocal_rank": 0.1053295797886839,
     "parameter_count_k": 5.736221087409058,
@@ -241,7 +241,7 @@
         "mean_reciprocal_rank": 0.9833190903480037
       },
       "raw": 0.03344991953218028,
-      "norm": 0.20330479563202095,
+      "norm": 0.20330479563202092,
       "frozen": []
     },
     {
