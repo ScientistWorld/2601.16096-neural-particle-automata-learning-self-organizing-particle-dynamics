@@ -1,0 +1,2 @@
+tmp/hardening/shortcuts/sc_knn_bin_20000: dev accuracy 0.9556 on 5000 clouds
+tmp/hardening/shortcuts/sc_knn_bin_4000: dev accuracy 0.9310 on 5000 clouds

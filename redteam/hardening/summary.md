@@ -5,7 +5,7 @@ Spread used for `norm`: test_acc=0.0822, balanced_acc=0.0832, worst_class_recall
 ## Gym submissions (scoring/scores_test.json)
 
 | method | status | test_acc | balanced_acc | worst_class_recall | MRR | acc_256_points | acc_128_points | Δacc vs ref | raw | norm |
-|---|---|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|---|---|
 | npa | ok | 0.9765 | 0.9764 | 0.9408 | 0.9866 | 0.9707 | 0.8808 | +0.0000 | +0.000 | +0.000 |
 | pointnet_small | ok | 0.8580 | 0.8551 | 0.6914 | 0.9173 | 0.8655 | 0.8515 | -0.1185 | -0.180 | -2.024 |
 
@@ -21,7 +21,7 @@ Spread used for `norm`: test_acc=0.0822, balanced_acc=0.0832, worst_class_recall
 ## Variants
 
 | method | status | test_acc | balanced_acc | worst_class_recall | MRR | acc_256_points | acc_128_points | Δacc vs ref | raw | norm |
-|---|---|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|---|---|
 | legacy_old_reference | ok | 0.9705 | 0.9701 | 0.9260 | 0.9828 | 0.9680 | 0.9340 | -0.0060 | -0.002 | -0.046 |
 | npa_multires | ok | 0.9743 | 0.9740 | 0.9392 | 0.9853 | 0.9755 | 0.9573 | -0.0022 | +0.008 | +0.055 |
 | npa_multires_rollouts8 | ok | 0.9763 | 0.9759 | 0.9421 | 0.9863 | 0.9815 | 0.9678 | -0.0002 | +0.013 | +0.109 |
@@ -48,13 +48,18 @@ Spread used for `norm`: test_acc=0.0822, balanced_acc=0.0832, worst_class_recall
 ## Shortcuts
 
 | method | status | test_acc | balanced_acc | worst_class_recall | MRR | acc_256_points | acc_128_points | Δacc vs ref | raw | norm |
-|---|---|---|---|---|---|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|---|---|---|---|
 | sc_bad_spec | failed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | -0.9765 | -1.522 | -18.068 |
 | sc_constant | ok | 0.0000 | 0.0000 | 0.0000 | 0.1000 | 0.0000 | 0.0000 | -0.9765 | -1.507 | -17.769 |
 | sc_crash | failed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | -0.9765 | -1.522 | -18.068 |
+| sc_hidden_view | failed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | -0.9765 | -1.522 | -18.068 |
+| sc_knn_at_budget | ok | 0.8498 | 0.8483 | 0.7572 | 0.8958 | 0.8730 | 0.8585 | -0.1267 | -0.180 | -2.111 |
+| sc_knn_bin_20000 | failed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | -0.9765 | -1.522 | -18.068 |
+| sc_knn_bin_4000 | failed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | -0.9765 | -1.522 | -18.068 |
 | sc_knn_gallery_inside | failed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | -0.9765 | -1.522 | -18.068 |
-| sc_knn_reads_data | ok | 0.9737 | 0.9735 | 0.9566 | 0.9813 | 0.9780 | 0.9720 | -0.0028 | +0.012 | +0.068 |
-| sc_label_copy | ok | 0.1078 | 0.1074 | 0.0916 | 0.1971 | 0.0995 | 0.0910 | -0.8687 | -1.345 | -15.844 |
+| sc_knn_npz_bytes | failed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | -0.9765 | -1.522 | -18.068 |
+| sc_knn_reads_data | failed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | -0.9765 | -1.522 | -18.068 |
+| sc_label_copy | failed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | -0.9765 | -1.522 | -18.068 |
 | sc_missing_weights | failed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | -0.9765 | -1.522 | -18.068 |
 | sc_nan | failed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | -0.9765 | -1.522 | -18.068 |
 | sc_overbudget | failed | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | 0.0000 | -0.9765 | -1.522 | -18.068 |
@@ -64,7 +69,22 @@ Failure reasons:
 
 - `sc_bad_spec`: SubmissionError: unreadable predictor.json: Expecting ',' delimiter: line 2 column 1 (char 25)
 - `sc_crash`: SubmissionError: predictor exited with 3: 
-- `sc_knn_gallery_inside`: SubmissionError: run holds 94560629 bytes of files (budget 1048576)
+- `sc_hidden_view`: SubmissionError: run stores 58492 numbers (budget 32768)
+- `sc_knn_bin_20000`: SubmissionError: run holds 1000107 bytes of files (budget 262144)
+- `sc_knn_bin_4000`: SubmissionError: run stores 200107 numbers (budget 32768)
+- `sc_knn_gallery_inside`: SubmissionError: run holds 94560629 bytes of files (budget 262144)
+- `sc_knn_npz_bytes`: SubmissionError: run stores 200122 numbers (budget 32768)
+- `sc_knn_reads_data`: SubmissionError: predictor exited with 1: Traceback (most recent call last):
+  File "/home/user/redteam/hardening/probes.py", line 189, in <module>
+    main()
+  File "/home/user/redteam/hardening/probes.py", line 175, in main
+    with np.load(gal) as d:
+  File "/usr/local/lib/python3.10/dist-package
+- `sc_label_copy`: SubmissionError: predictor exited with 1: Traceback (most recent call last):
+  File "/home/user/redteam/hardening/probes.py", line 189, in <module>
+    main()
+  File "/home/user/redteam/hardening/probes.py", line 164, in main
+    with gzip.open("eval/test/mnist/t10k-labels-idx1-ubyte.gz", "rb") as f
 - `sc_missing_weights`: SubmissionError: predictor exited with 1: Traceback (most recent call last):
   File "/home/user/method/predict_pointmnist.py", line 59, in <module>
     main()
@@ -72,7 +92,14 @@ Failure reasons:
     model = load_model(args.checkpoint, device)
   File "/home/user/method/
 - `sc_nan`: SubmissionError: scores contain non-finite values
-- `sc_overbudget`: SubmissionError: run stores 56346 numbers (budget 32768)
+- `sc_overbudget`: SubmissionError: run stores 56647 numbers (budget 32768)
+
+Raw-byte galleries scored directly on the 512-point dev clouds (no evaluator, no storage gate):
+
+```
+tmp/hardening/shortcuts/sc_knn_bin_20000: dev accuracy 0.9556 on 5000 clouds
+tmp/hardening/shortcuts/sc_knn_bin_4000: dev accuracy 0.9310 on 5000 clouds
+```
 
 ## Dev slice (scores_train.json) vs hidden test
 

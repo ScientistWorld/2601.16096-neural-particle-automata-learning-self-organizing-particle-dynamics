@@ -17,7 +17,7 @@
       }
     },
     "parameter_budget": 32768,
-    "run_bytes_budget": 1048576,
+    "run_bytes_budget": 262144,
     "failed_value": 0.0
   },
   "_diagnostics": {
@@ -25,7 +25,7 @@
       "status": "ok",
       "runs": {
         ".": {
-          "parameter_count": 28186,
+          "parameter_count": 28991,
           "bytes": 116663,
           "pointmnist_classification.test_accuracy": 0.9705,
           "pointmnist_classification.balanced_accuracy": 0.9701332081792737,
@@ -40,7 +40,7 @@
       "status": "ok",
       "runs": {
         "seed0": {
-          "parameter_count": 28186,
+          "parameter_count": 28517,
           "bytes": 115861,
           "pointmnist_classification.test_accuracy": 0.9735,
           "pointmnist_classification.balanced_accuracy": 0.9730364873730906,
@@ -50,7 +50,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.955
         },
         "seed1": {
-          "parameter_count": 28186,
+          "parameter_count": 28517,
           "bytes": 115861,
           "pointmnist_classification.test_accuracy": 0.9758333333333333,
           "pointmnist_classification.balanced_accuracy": 0.9757269119706364,
@@ -60,7 +60,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.9615
         },
         "seed2": {
-          "parameter_count": 28186,
+          "parameter_count": 28517,
           "bytes": 115861,
           "pointmnist_classification.test_accuracy": 0.9735,
           "pointmnist_classification.balanced_accuracy": 0.9732592133487945,
@@ -75,7 +75,7 @@
       "status": "ok",
       "runs": {
         "seed0": {
-          "parameter_count": 28186,
+          "parameter_count": 28544,
           "bytes": 115888,
           "pointmnist_classification.test_accuracy": 0.9763333333333334,
           "pointmnist_classification.balanced_accuracy": 0.9758205811189462,
@@ -85,7 +85,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.966
         },
         "seed1": {
-          "parameter_count": 28186,
+          "parameter_count": 28544,
           "bytes": 115888,
           "pointmnist_classification.test_accuracy": 0.9778333333333333,
           "pointmnist_classification.balanced_accuracy": 0.9776353586260285,
@@ -95,7 +95,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.9695
         },
         "seed2": {
-          "parameter_count": 28186,
+          "parameter_count": 28544,
           "bytes": 115888,
           "pointmnist_classification.test_accuracy": 0.9746666666666667,
           "pointmnist_classification.balanced_accuracy": 0.9743486599016764,
@@ -110,7 +110,7 @@
       "status": "ok",
       "runs": {
         "seed0": {
-          "parameter_count": 28186,
+          "parameter_count": 28549,
           "bytes": 115893,
           "pointmnist_classification.test_accuracy": 0.9671666666666666,
           "pointmnist_classification.balanced_accuracy": 0.9671329157494059,
@@ -120,7 +120,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.949
         },
         "seed1": {
-          "parameter_count": 28186,
+          "parameter_count": 28549,
           "bytes": 115893,
           "pointmnist_classification.test_accuracy": 0.9495,
           "pointmnist_classification.balanced_accuracy": 0.9496746759491745,
@@ -130,7 +130,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.9445
         },
         "seed2": {
-          "parameter_count": 28186,
+          "parameter_count": 28549,
           "bytes": 115893,
           "pointmnist_classification.test_accuracy": 0.9671666666666666,
           "pointmnist_classification.balanced_accuracy": 0.9669428851714474,
@@ -145,7 +145,7 @@
       "status": "ok",
       "runs": {
         "seed0": {
-          "parameter_count": 28186,
+          "parameter_count": 28517,
           "bytes": 115861,
           "pointmnist_classification.test_accuracy": 0.977,
           "pointmnist_classification.balanced_accuracy": 0.9769278027131355,
@@ -155,7 +155,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.874
         },
         "seed1": {
-          "parameter_count": 28186,
+          "parameter_count": 28517,
           "bytes": 115861,
           "pointmnist_classification.test_accuracy": 0.9758333333333333,
           "pointmnist_classification.balanced_accuracy": 0.9757128202957792,
@@ -165,7 +165,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.8765
         },
         "seed2": {
-          "parameter_count": 28186,
+          "parameter_count": 28517,
           "bytes": 115861,
           "pointmnist_classification.test_accuracy": 0.9766666666666667,
           "pointmnist_classification.balanced_accuracy": 0.9765013601274815,
@@ -180,7 +180,7 @@
       "status": "ok",
       "runs": {
         "seed0": {
-          "parameter_count": 28186,
+          "parameter_count": 28544,
           "bytes": 115888,
           "pointmnist_classification.test_accuracy": 0.9795,
           "pointmnist_classification.balanced_accuracy": 0.9793983784806946,
@@ -190,7 +190,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.907
         },
         "seed1": {
-          "parameter_count": 28186,
+          "parameter_count": 28544,
           "bytes": 115888,
           "pointmnist_classification.test_accuracy": 0.9801666666666666,
           "pointmnist_classification.balanced_accuracy": 0.9801043655499478,
@@ -200,7 +200,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.9135
         },
         "seed2": {
-          "parameter_count": 28186,
+          "parameter_count": 28544,
           "bytes": 115888,
           "pointmnist_classification.test_accuracy": 0.978,
           "pointmnist_classification.balanced_accuracy": 0.9778953690699848,
@@ -215,7 +215,7 @@
       "status": "ok",
       "runs": {
         "seed0": {
-          "parameter_count": 28186,
+          "parameter_count": 28517,
           "bytes": 116393,
           "pointmnist_classification.test_accuracy": 0.937,
           "pointmnist_classification.balanced_accuracy": 0.9363313193864358,
@@ -225,7 +225,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.812
         },
         "seed1": {
-          "parameter_count": 28186,
+          "parameter_count": 28517,
           "bytes": 116393,
           "pointmnist_classification.test_accuracy": 0.9223333333333333,
           "pointmnist_classification.balanced_accuracy": 0.9216176603094113,
@@ -235,7 +235,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.83
         },
         "seed2": {
-          "parameter_count": 28186,
+          "parameter_count": 28517,
           "bytes": 116393,
           "pointmnist_classification.test_accuracy": 0.9236666666666666,
           "pointmnist_classification.balanced_accuracy": 0.9237213966181045,
@@ -250,7 +250,7 @@
       "status": "ok",
       "runs": {
         "seed0": {
-          "parameter_count": 28186,
+          "parameter_count": 28542,
           "bytes": 115886,
           "pointmnist_classification.test_accuracy": 0.9781666666666666,
           "pointmnist_classification.balanced_accuracy": 0.9780152759815438,
@@ -260,7 +260,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.896
         },
         "seed1": {
-          "parameter_count": 28186,
+          "parameter_count": 28542,
           "bytes": 115886,
           "pointmnist_classification.test_accuracy": 0.9815,
           "pointmnist_classification.balanced_accuracy": 0.9814765916385563,
@@ -270,7 +270,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.894
         },
         "seed2": {
-          "parameter_count": 28186,
+          "parameter_count": 28542,
           "bytes": 115886,
           "pointmnist_classification.test_accuracy": 0.9755,
           "pointmnist_classification.balanced_accuracy": 0.9753336275509488,
@@ -285,7 +285,7 @@
       "status": "ok",
       "runs": {
         "seed0": {
-          "parameter_count": 28186,
+          "parameter_count": 28541,
           "bytes": 115885,
           "pointmnist_classification.test_accuracy": 0.715,
           "pointmnist_classification.balanced_accuracy": 0.7116721262851071,
@@ -295,7 +295,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.396
         },
         "seed1": {
-          "parameter_count": 28186,
+          "parameter_count": 28541,
           "bytes": 115885,
           "pointmnist_classification.test_accuracy": 0.6905,
           "pointmnist_classification.balanced_accuracy": 0.6880958937201979,
@@ -305,7 +305,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.4365
         },
         "seed2": {
-          "parameter_count": 28186,
+          "parameter_count": 28541,
           "bytes": 115885,
           "pointmnist_classification.test_accuracy": 0.628,
           "pointmnist_classification.balanced_accuracy": 0.6235665758655599,

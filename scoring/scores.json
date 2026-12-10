@@ -17,7 +17,7 @@
       }
     },
     "parameter_budget": 32768,
-    "run_bytes_budget": 1048576,
+    "run_bytes_budget": 262144,
     "failed_value": 0.0
   },
   "_diagnostics": {
@@ -25,8 +25,8 @@
       "status": "ok",
       "runs": {
         "seed0": {
-          "parameter_count": 28186,
-          "bytes": 128806,
+          "parameter_count": 28517,
+          "bytes": 115861,
           "pointmnist_classification.test_accuracy": 0.98,
           "pointmnist_classification.balanced_accuracy": 0.9797907998727975,
           "pointmnist_classification.worst_class_recall": 0.9245901639344263,
@@ -35,8 +35,8 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.891
         },
         "seed1": {
-          "parameter_count": 28186,
-          "bytes": 128818,
+          "parameter_count": 28517,
+          "bytes": 115861,
           "pointmnist_classification.test_accuracy": 0.978,
           "pointmnist_classification.balanced_accuracy": 0.9780083816365458,
           "pointmnist_classification.worst_class_recall": 0.9311475409836065,
@@ -45,8 +45,8 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.895
         },
         "seed2": {
-          "parameter_count": 28186,
-          "bytes": 128799,
+          "parameter_count": 28517,
+          "bytes": 115861,
           "pointmnist_classification.test_accuracy": 0.9803333333333333,
           "pointmnist_classification.balanced_accuracy": 0.9798868996146016,
           "pointmnist_classification.worst_class_recall": 0.9550561797752809,
@@ -60,7 +60,7 @@
       "status": "ok",
       "runs": {
         ".": {
-          "parameter_count": 26314,
+          "parameter_count": 26550,
           "bytes": 108251,
           "pointmnist_classification.test_accuracy": 0.8793333333333333,
           "pointmnist_classification.balanced_accuracy": 0.8777505598051608,

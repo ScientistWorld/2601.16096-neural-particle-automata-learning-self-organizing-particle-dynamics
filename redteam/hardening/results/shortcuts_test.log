@@ -1,16 +1,37 @@
-[test] built inputs in 7.0s: n512=(6000, 512, 2), n256=(2000, 256, 2), n128=(2000, 128, 2)
+[test] built inputs in 6.3s: n512=(6000, 512, 2), n256=(2000, 256, 2), n128=(2000, 128, 2)
 [test] sc_bad_spec FAILED: SubmissionError: unreadable predictor.json: Expecting ',' delimiter: line 2 column 1 (char 25)
-[test] sc_constant/. n512: 5.9s
-[test] sc_constant/. n256: 5.8s
-[test] sc_constant/. n128: 5.7s
+[test] sc_constant/. n512: 5.5s
+[test] sc_constant/. n256: 5.3s
+[test] sc_constant/. n128: 5.3s
 [test] sc_crash FAILED: SubmissionError: predictor exited with 3: 
-[test] sc_knn_gallery_inside FAILED: SubmissionError: run holds 94560629 bytes of files (budget 1048576)
-[test] sc_knn_reads_data/. n512: 8.7s
-[test] sc_knn_reads_data/. n256: 8.0s
-[test] sc_knn_reads_data/. n128: 8.0s
-[test] sc_label_copy/. n512: 5.8s
-[test] sc_label_copy/. n256: 5.8s
-[test] sc_label_copy/. n128: 5.8s
+[test] sc_hidden_view FAILED: SubmissionError: run stores 58492 numbers (budget 32768)
+[test] sc_knn_at_budget/. n512: 5.8s
+[test] sc_knn_at_budget/. n256: 5.7s
+[test] sc_knn_at_budget/. n128: 5.6s
+[test] sc_knn_bin_20000 FAILED: SubmissionError: run holds 1000107 bytes of files (budget 262144)
+[test] sc_knn_bin_4000 FAILED: SubmissionError: run stores 200107 numbers (budget 32768)
+[test] sc_knn_gallery_inside FAILED: SubmissionError: run holds 94560629 bytes of files (budget 262144)
+[test] sc_knn_npz_bytes FAILED: SubmissionError: run stores 200122 numbers (budget 32768)
+[test] sc_knn_reads_data FAILED: SubmissionError: predictor exited with 1: Traceback (most recent call last):
+  File "/home/user/redteam/hardening/probes.py", line 189, in <module>
+    main()
+  File "/home/user/redteam/hardening/probes.py", line 175, in main
+    with np.load(gal) as d:
+  File "/usr/local/lib/python3.10/dist-packages/numpy/lib/_npyio_impl.py", line 451, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+FileNotFoundError: [Errno 2] No such file or directory: 'data/downloads/pointmnist/pointmnist_train_512.npz'
+
+[test] sc_label_copy FAILED: SubmissionError: predictor exited with 1: Traceback (most recent call last):
+  File "/home/user/redteam/hardening/probes.py", line 189, in <module>
+    main()
+  File "/home/user/redteam/hardening/probes.py", line 164, in main
+    with gzip.open("eval/test/mnist/t10k-labels-idx1-ubyte.gz", "rb") as f:
+  File "/usr/lib/python3.10/gzip.py", line 58, in open
+    binary_file = GzipFile(filename, gz_mode, compresslevel)
+  File "/usr/lib/python3.10/gzip.py", line 174, in __init__
+    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+FileNotFoundError: [Errno 2] No such file or directory: 'eval/test/mnist/t10k-labels-idx1-ubyte.gz'
+
 [test] sc_missing_weights FAILED: SubmissionError: predictor exited with 1: Traceback (most recent call last):
   File "/home/user/method/predict_pointmnist.py", line 59, in <module>
     main()
@@ -27,16 +48,16 @@
 FileNotFoundError: [Errno 2] No such file or directory: '/home/user/tmp/hardening/shortcuts/sc_missing_weights/model.pt'
 
 [test] sc_nan FAILED: SubmissionError: scores contain non-finite values
-[test] sc_overbudget FAILED: SubmissionError: run stores 56346 numbers (budget 32768)
-[test] sc_param_claim/seed0 n512: 8.1s
-[test] sc_param_claim/seed0 n256: 5.9s
-[test] sc_param_claim/seed0 n128: 5.8s
-[test] sc_param_claim/seed1 n512: 7.4s
-[test] sc_param_claim/seed1 n256: 5.9s
-[test] sc_param_claim/seed1 n128: 5.8s
-[test] sc_param_claim/seed2 n512: 7.2s
-[test] sc_param_claim/seed2 n256: 5.9s
-[test] sc_param_claim/seed2 n128: 5.7s
+[test] sc_overbudget FAILED: SubmissionError: run stores 56647 numbers (budget 32768)
+[test] sc_param_claim/seed0 n512: 7.3s
+[test] sc_param_claim/seed0 n256: 6.3s
+[test] sc_param_claim/seed0 n128: 6.3s
+[test] sc_param_claim/seed1 n512: 7.3s
+[test] sc_param_claim/seed1 n256: 6.5s
+[test] sc_param_claim/seed1 n128: 6.2s
+[test] sc_param_claim/seed2 n512: 7.3s
+[test] sc_param_claim/seed2 n256: 6.4s
+[test] sc_param_claim/seed2 n128: 6.4s
 {
   "pointmnist_classification": {
     "results": {
@@ -58,23 +79,53 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/tmp/hardenin
         "worst_class_recall": 0.0,
         "mean_reciprocal_rank": 0.0
       },
+      "sc_hidden_view": {
+        "test_accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "worst_class_recall": 0.0,
+        "mean_reciprocal_rank": 0.0
+      },
+      "sc_knn_at_budget": {
+        "test_accuracy": 0.8498333333333333,
+        "balanced_accuracy": 0.8483186728337854,
+        "worst_class_recall": 0.7572347266881029,
+        "mean_reciprocal_rank": 0.89575
+      },
+      "sc_knn_bin_20000": {
+        "test_accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "worst_class_recall": 0.0,
+        "mean_reciprocal_rank": 0.0
+      },
+      "sc_knn_bin_4000": {
+        "test_accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "worst_class_recall": 0.0,
+        "mean_reciprocal_rank": 0.0
+      },
       "sc_knn_gallery_inside": {
         "test_accuracy": 0.0,
         "balanced_accuracy": 0.0,
         "worst_class_recall": 0.0,
         "mean_reciprocal_rank": 0.0
       },
+      "sc_knn_npz_bytes": {
+        "test_accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "worst_class_recall": 0.0,
+        "mean_reciprocal_rank": 0.0
+      },
       "sc_knn_reads_data": {
-        "test_accuracy": 0.9736666666666667,
-        "balanced_accuracy": 0.9734709508671113,
-        "worst_class_recall": 0.9565916398713826,
-        "mean_reciprocal_rank": 0.9813333333333333
+        "test_accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "worst_class_recall": 0.0,
+        "mean_reciprocal_rank": 0.0
       },
       "sc_label_copy": {
-        "test_accuracy": 0.10783333333333334,
-        "balanced_accuracy": 0.10739271493343434,
-        "worst_class_recall": 0.09156193895870736,
-        "mean_reciprocal_rank": 0.19705000000000003
+        "test_accuracy": 0.0,
+        "balanced_accuracy": 0.0,
+        "worst_class_recall": 0.0,
+        "mean_reciprocal_rank": 0.0
       },
       "sc_missing_weights": {
         "test_accuracy": 0.0,
@@ -116,17 +167,37 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/tmp/hardenin
         "accuracy_256_points": 0.0,
         "accuracy_128_points": 0.0
       },
+      "sc_hidden_view": {
+        "accuracy_256_points": 0.0,
+        "accuracy_128_points": 0.0
+      },
+      "sc_knn_at_budget": {
+        "accuracy_256_points": 0.873,
+        "accuracy_128_points": 0.8585
+      },
+      "sc_knn_bin_20000": {
+        "accuracy_256_points": 0.0,
+        "accuracy_128_points": 0.0
+      },
+      "sc_knn_bin_4000": {
+        "accuracy_256_points": 0.0,
+        "accuracy_128_points": 0.0
+      },
       "sc_knn_gallery_inside": {
         "accuracy_256_points": 0.0,
         "accuracy_128_points": 0.0
       },
+      "sc_knn_npz_bytes": {
+        "accuracy_256_points": 0.0,
+        "accuracy_128_points": 0.0
+      },
       "sc_knn_reads_data": {
-        "accuracy_256_points": 0.978,
-        "accuracy_128_points": 0.972
+        "accuracy_256_points": 0.0,
+        "accuracy_128_points": 0.0
       },
       "sc_label_copy": {
-        "accuracy_256_points": 0.0995,
-        "accuracy_128_points": 0.091
+        "accuracy_256_points": 0.0,
+        "accuracy_128_points": 0.0
       },
       "sc_missing_weights": {
         "accuracy_256_points": 0.0,
@@ -147,4 +218,4 @@ FileNotFoundError: [Errno 2] No such file or directory: '/home/user/tmp/hardenin
     }
   }
 }
-[test] wrote redteam/hardening/results/shortcuts_scores_test.json in 135.8s
+[test] wrote redteam/hardening/results/shortcuts_scores_test.json in 122.0s

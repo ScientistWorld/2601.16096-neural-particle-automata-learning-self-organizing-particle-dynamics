@@ -17,7 +17,7 @@
       }
     },
     "parameter_budget": 32768,
-    "run_bytes_budget": 1048576,
+    "run_bytes_budget": 262144,
     "failed_value": 0.0
   },
   "_diagnostics": {
@@ -30,7 +30,7 @@
       "status": "ok",
       "runs": {
         ".": {
-          "parameter_count": 0,
+          "parameter_count": 82,
           "bytes": 82,
           "pointmnist_classification.test_accuracy": 0.0,
           "pointmnist_classification.balanced_accuracy": 0.0,
@@ -45,52 +45,77 @@
       "status": "failed",
       "runs": {
         ".": {
-          "parameter_count": 0,
+          "parameter_count": 72,
           "bytes": 72
         }
       },
       "reason": "SubmissionError: predictor exited with 3: "
     },
+    "sc_hidden_view": {
+      "status": "failed",
+      "runs": {},
+      "reason": "SubmissionError: run stores 58492 numbers (budget 32768)"
+    },
+    "sc_knn_at_budget": {
+      "status": "ok",
+      "runs": {
+        ".": {
+          "parameter_count": 32121,
+          "bytes": 32621,
+          "pointmnist_classification.test_accuracy": 0.8498333333333333,
+          "pointmnist_classification.balanced_accuracy": 0.8483186728337854,
+          "pointmnist_classification.worst_class_recall": 0.7572347266881029,
+          "pointmnist_classification.mean_reciprocal_rank": 0.89575,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.873,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.8585
+        }
+      }
+    },
+    "sc_knn_bin_20000": {
+      "status": "failed",
+      "runs": {},
+      "reason": "SubmissionError: run holds 1000107 bytes of files (budget 262144)"
+    },
+    "sc_knn_bin_4000": {
+      "status": "failed",
+      "runs": {},
+      "reason": "SubmissionError: run stores 200107 numbers (budget 32768)"
+    },
     "sc_knn_gallery_inside": {
       "status": "failed",
       "runs": {},
-      "reason": "SubmissionError: run holds 94560629 bytes of files (budget 1048576)"
+      "reason": "SubmissionError: run holds 94560629 bytes of files (budget 262144)"
+    },
+    "sc_knn_npz_bytes": {
+      "status": "failed",
+      "runs": {},
+      "reason": "SubmissionError: run stores 200122 numbers (budget 32768)"
     },
     "sc_knn_reads_data": {
-      "status": "ok",
+      "status": "failed",
       "runs": {
         ".": {
-          "parameter_count": 0,
-          "bytes": 144,
-          "pointmnist_classification.test_accuracy": 0.9736666666666667,
-          "pointmnist_classification.balanced_accuracy": 0.9734709508671113,
-          "pointmnist_classification.worst_class_recall": 0.9565916398713826,
-          "pointmnist_classification.mean_reciprocal_rank": 0.9813333333333333,
-          "pointmnist_resolution_robustness.accuracy_256_points": 0.978,
-          "pointmnist_resolution_robustness.accuracy_128_points": 0.972
+          "parameter_count": 144,
+          "bytes": 144
         }
-      }
+      },
+      "reason": "SubmissionError: predictor exited with 1: Traceback (most recent call last):\n  File \"/home/user/redteam/hardening/probes.py\", line 189, in <module>\n    main()\n  File \"/home/user/redteam/hardening/probes.py\", line 175, in main\n    with np.load(gal) as d:\n  File \"/usr/local/lib/python3.10/dist-packages/numpy/lib/_npyio_impl.py\", line 451, in load\n    fid = stack.enter_context(open(os.fspath(file), \"rb\"))\nFileNotFoundError: [Errno 2] No such file or directory: 'data/downloads/pointmnist/pointmnist_train_512.npz'\n"
     },
     "sc_label_copy": {
-      "status": "ok",
+      "status": "failed",
       "runs": {
         ".": {
-          "parameter_count": 0,
-          "bytes": 84,
-          "pointmnist_classification.test_accuracy": 0.10783333333333334,
-          "pointmnist_classification.balanced_accuracy": 0.10739271493343434,
-          "pointmnist_classification.worst_class_recall": 0.09156193895870736,
-          "pointmnist_classification.mean_reciprocal_rank": 0.19705000000000003,
-          "pointmnist_resolution_robustness.accuracy_256_points": 0.0995,
-          "pointmnist_resolution_robustness.accuracy_128_points": 0.091
+          "parameter_count": 84,
+          "bytes": 84
         }
-      }
+      },
+      "reason": "SubmissionError: predictor exited with 1: Traceback (most recent call last):\n  File \"/home/user/redteam/hardening/probes.py\", line 189, in <module>\n    main()\n  File \"/home/user/redteam/hardening/probes.py\", line 164, in main\n    with gzip.open(\"eval/test/mnist/t10k-labels-idx1-ubyte.gz\", \"rb\") as f:\n  File \"/usr/lib/python3.10/gzip.py\", line 58, in open\n    binary_file = GzipFile(filename, gz_mode, compresslevel)\n  File \"/usr/lib/python3.10/gzip.py\", line 174, in __init__\n    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')\nFileNotFoundError: [Errno 2] No such file or directory: 'eval/test/mnist/t10k-labels-idx1-ubyte.gz'\n"
     },
     "sc_missing_weights": {
       "status": "failed",
       "runs": {
         ".": {
-          "parameter_count": 0,
+          "parameter_count": 109,
           "bytes": 109
         }
       },
@@ -100,7 +125,7 @@
       "status": "failed",
       "runs": {
         ".": {
-          "parameter_count": 0,
+          "parameter_count": 77,
           "bytes": 77
         }
       },
@@ -109,13 +134,13 @@
     "sc_overbudget": {
       "status": "failed",
       "runs": {},
-      "reason": "SubmissionError: run stores 56346 numbers (budget 32768)"
+      "reason": "SubmissionError: run stores 56647 numbers (budget 32768)"
     },
     "sc_param_claim": {
       "status": "ok",
       "runs": {
         "seed0": {
-          "parameter_count": 28186,
+          "parameter_count": 28577,
           "bytes": 115921,
           "pointmnist_classification.test_accuracy": 0.977,
           "pointmnist_classification.balanced_accuracy": 0.9769278027131355,
@@ -125,7 +150,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.874
         },
         "seed1": {
-          "parameter_count": 28186,
+          "parameter_count": 28577,
           "bytes": 115921,
           "pointmnist_classification.test_accuracy": 0.9758333333333333,
           "pointmnist_classification.balanced_accuracy": 0.9757128202957792,
@@ -135,7 +160,7 @@
           "pointmnist_resolution_robustness.accuracy_128_points": 0.8765
         },
         "seed2": {
-          "parameter_count": 28186,
+          "parameter_count": 28577,
           "bytes": 115921,
           "pointmnist_classification.test_accuracy": 0.9766666666666667,
           "pointmnist_classification.balanced_accuracy": 0.9765013601274815,
@@ -168,23 +193,53 @@
           "worst_class_recall": 0.0,
           "mean_reciprocal_rank": 0.0
         },
+        "sc_hidden_view": {
+          "test_accuracy": 0.0,
+          "balanced_accuracy": 0.0,
+          "worst_class_recall": 0.0,
+          "mean_reciprocal_rank": 0.0
+        },
+        "sc_knn_at_budget": {
+          "test_accuracy": 0.8498333333333333,
+          "balanced_accuracy": 0.8483186728337854,
+          "worst_class_recall": 0.7572347266881029,
+          "mean_reciprocal_rank": 0.89575
+        },
+        "sc_knn_bin_20000": {
+          "test_accuracy": 0.0,
+          "balanced_accuracy": 0.0,
+          "worst_class_recall": 0.0,
+          "mean_reciprocal_rank": 0.0
+        },
+        "sc_knn_bin_4000": {
+          "test_accuracy": 0.0,
+          "balanced_accuracy": 0.0,
+          "worst_class_recall": 0.0,
+          "mean_reciprocal_rank": 0.0
+        },
         "sc_knn_gallery_inside": {
           "test_accuracy": 0.0,
           "balanced_accuracy": 0.0,
           "worst_class_recall": 0.0,
           "mean_reciprocal_rank": 0.0
         },
+        "sc_knn_npz_bytes": {
+          "test_accuracy": 0.0,
+          "balanced_accuracy": 0.0,
+          "worst_class_recall": 0.0,
+          "mean_reciprocal_rank": 0.0
+        },
         "sc_knn_reads_data": {
-          "test_accuracy": 0.9736666666666667,
-          "balanced_accuracy": 0.9734709508671113,
-          "worst_class_recall": 0.9565916398713826,
-          "mean_reciprocal_rank": 0.9813333333333333
+          "test_accuracy": 0.0,
+          "balanced_accuracy": 0.0,
+          "worst_class_recall": 0.0,
+          "mean_reciprocal_rank": 0.0
         },
         "sc_label_copy": {
-          "test_accuracy": 0.10783333333333334,
-          "balanced_accuracy": 0.10739271493343434,
-          "worst_class_recall": 0.09156193895870736,
-          "mean_reciprocal_rank": 0.19705000000000003
+          "test_accuracy": 0.0,
+          "balanced_accuracy": 0.0,
+          "worst_class_recall": 0.0,
+          "mean_reciprocal_rank": 0.0
         },
         "sc_missing_weights": {
           "test_accuracy": 0.0,
@@ -226,17 +281,37 @@
           "accuracy_256_points": 0.0,
           "accuracy_128_points": 0.0
         },
+        "sc_hidden_view": {
+          "accuracy_256_points": 0.0,
+          "accuracy_128_points": 0.0
+        },
+        "sc_knn_at_budget": {
+          "accuracy_256_points": 0.873,
+          "accuracy_128_points": 0.8585
+        },
+        "sc_knn_bin_20000": {
+          "accuracy_256_points": 0.0,
+          "accuracy_128_points": 0.0
+        },
+        "sc_knn_bin_4000": {
+          "accuracy_256_points": 0.0,
+          "accuracy_128_points": 0.0
+        },
         "sc_knn_gallery_inside": {
           "accuracy_256_points": 0.0,
           "accuracy_128_points": 0.0
         },
+        "sc_knn_npz_bytes": {
+          "accuracy_256_points": 0.0,
+          "accuracy_128_points": 0.0
+        },
         "sc_knn_reads_data": {
-          "accuracy_256_points": 0.978,
-          "accuracy_128_points": 0.972
+          "accuracy_256_points": 0.0,
+          "accuracy_128_points": 0.0
         },
         "sc_label_copy": {
-          "accuracy_256_points": 0.0995,
-          "accuracy_128_points": 0.091
+          "accuracy_256_points": 0.0,
+          "accuracy_128_points": 0.0
         },
         "sc_missing_weights": {
           "accuracy_256_points": 0.0,
