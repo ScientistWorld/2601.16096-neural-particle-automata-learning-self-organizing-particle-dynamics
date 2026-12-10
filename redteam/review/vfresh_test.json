@@ -1,0 +1,85 @@
+{
+  "_metadata": {
+    "slice": "test",
+    "source": "MNIST test split (t10k), 10,000 digits in 3 disjoint subsets",
+    "subsets": {
+      "n512": {
+        "points": 512,
+        "digits": 6000
+      },
+      "n256": {
+        "points": 256,
+        "digits": 2000
+      },
+      "n128": {
+        "points": 128,
+        "digits": 2000
+      }
+    },
+    "parameter_budget": 32768,
+    "run_bytes_budget": 262144,
+    "failed_value": 0.0
+  },
+  "_diagnostics": {
+    "npa": {
+      "status": "ok",
+      "runs": {
+        "seed3": {
+          "parameter_count": 28491,
+          "bytes": 115835,
+          "pointmnist_classification.test_accuracy": 0.9761666666666666,
+          "pointmnist_classification.balanced_accuracy": 0.9759045339005341,
+          "pointmnist_classification.worst_class_recall": 0.944078947368421,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9860756613756614,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.959,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.8525
+        }
+      }
+    },
+    "pointnet_small": {
+      "status": "ok",
+      "runs": {
+        ".": {
+          "parameter_count": 26550,
+          "bytes": 108251,
+          "pointmnist_classification.test_accuracy": 0.858,
+          "pointmnist_classification.balanced_accuracy": 0.8550830308198298,
+          "pointmnist_classification.worst_class_recall": 0.6914285714285714,
+          "pointmnist_classification.mean_reciprocal_rank": 0.9173125,
+          "pointmnist_resolution_robustness.accuracy_256_points": 0.8655,
+          "pointmnist_resolution_robustness.accuracy_128_points": 0.8515
+        }
+      }
+    }
+  },
+  "experiments": {
+    "pointmnist_classification": {
+      "results": {
+        "npa": {
+          "test_accuracy": 0.9761666666666666,
+          "balanced_accuracy": 0.9759045339005341,
+          "worst_class_recall": 0.944078947368421,
+          "mean_reciprocal_rank": 0.9860756613756614
+        },
+        "pointnet_small": {
+          "test_accuracy": 0.858,
+          "balanced_accuracy": 0.8550830308198298,
+          "worst_class_recall": 0.6914285714285714,
+          "mean_reciprocal_rank": 0.9173125
+        }
+      }
+    },
+    "pointmnist_resolution_robustness": {
+      "results": {
+        "npa": {
+          "accuracy_256_points": 0.959,
+          "accuracy_128_points": 0.8525
+        },
+        "pointnet_small": {
+          "accuracy_256_points": 0.8655,
+          "accuracy_128_points": 0.8515
+        }
+      }
+    }
+  }
+}
